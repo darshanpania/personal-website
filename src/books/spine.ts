@@ -4,9 +4,9 @@ import type { Book, SpineFont } from "./layout";
 
 const FONT: Record<SpineFont, { family: string; weight: number; caps: boolean; spacing: number }> = {
   serif: { family: '"Libre Caslon Text", Georgia, serif', weight: 700, caps: true, spacing: 0.06 },
-  sans: { family: '"Geist Sans", system-ui, sans-serif', weight: 600, caps: true, spacing: 0.08 },
-  wide: { family: '"Michroma", "Geist Sans", sans-serif', weight: 400, caps: true, spacing: 0.04 },
-  condensed: { family: '"Oswald", "Geist Sans", sans-serif', weight: 500, caps: true, spacing: 0.05 },
+  sans: { family: '"Geist Variable", system-ui, sans-serif', weight: 600, caps: true, spacing: 0.08 },
+  wide: { family: '"Michroma", "Geist Variable", sans-serif', weight: 400, caps: true, spacing: 0.04 },
+  condensed: { family: '"Oswald", "Geist Variable", sans-serif', weight: 500, caps: true, spacing: 0.05 },
   display: { family: '"Playfair Display", Georgia, serif', weight: 700, caps: false, spacing: 0.01 },
 };
 
@@ -20,8 +20,8 @@ export async function loadSpineFonts() {
     '400 20px "Michroma"',
     '500 20px "Oswald"',
     '700 20px "Playfair Display"',
-    '600 20px "Geist Sans"',
-    '500 20px "Geist Sans"',
+    '600 20px "Geist Variable"',
+    '500 20px "Geist Variable"',
   ];
   await Promise.all(faces.map((f) => document.fonts.load(f).catch(() => [])));
 }
@@ -101,7 +101,7 @@ function publisherMark(ctx: Ctx, book: Book, W: number, H: number, color: string
   const y = H * 0.957;
   if (text) {
     const size = Math.min(W * 0.2, H * 0.016);
-    ctx.font = `600 ${size}px "Geist Sans", system-ui, sans-serif`;
+    ctx.font = `600 ${size}px "Geist Variable", system-ui, sans-serif`;
     setSpacing(ctx, size * 0.12);
     if (size >= 7 && ctx.measureText(text).width <= W * 0.9) {
       ctx.fillStyle = color;
@@ -294,7 +294,7 @@ function titleAndAuthor(
   const authorAt = (px: number) =>
     s.font === "serif" || s.font === "display"
       ? `400 ${px}px "Libre Caslon Text", Georgia, serif`
-      : `500 ${px}px "Geist Sans", system-ui, sans-serif`;
+      : `500 ${px}px "Geist Variable", system-ui, sans-serif`;
   const title = f.caps ? s.title.toUpperCase() : s.title;
   const author = book.author.toUpperCase();
   const len = bottom - top;
@@ -511,7 +511,7 @@ export function drawLabel(text: string, w = 672, h = 132): HTMLCanvasElement {
   ctx.strokeRect(f, f, w - f * 2, h - f * 2);
 
   const label = text.toUpperCase();
-  const fontAt = (px: number) => `600 ${px}px "Geist Sans", system-ui, sans-serif`;
+  const fontAt = (px: number) => `600 ${px}px "Geist Variable", system-ui, sans-serif`;
   const size = fit(ctx, label, fontAt, h * 0.47, w - f * 2 - 34, 0.07);
   ctx.font = fontAt(size);
   setSpacing(ctx, size * 0.07);

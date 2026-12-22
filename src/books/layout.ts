@@ -377,21 +377,60 @@ function finish(cell: Cell, cellWidth: number) {
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
-/**
- * How the case is built for a stage of `cssW` CSS pixels: the number of bays,
- * the inner width of one bay (mm) and the wall left free on each side (m).
- * A phone gets one bay as wide as the screen allows; a wide window gets three.
- */
-export function casePlan(cssW: number) {
-  const narrow = cssW < 940;
-  const marginSide = narrow ? 0.012 : 0.07;
-  const bays = cssW >= 1240 ? 3 : cssW >= 700 ? 2 : 1;
-  // Sides and uprights, the overhang of the top board, and the margins.
-  const walls = (bays + 1) * 0.022 + 0.018 + marginSide * 2;
-  const fit = Math.round(((cssW / 950 - walls) / bays) * 1000);
-  const cell = bays === 3 ? 400 : clamp(fit, bays === 2 ? 340 : 300, 440);
-  return { bays, cell, marginSide };
+export interface CasePlan {
+  /** The narrowest stage that gets this case, in CSS pixels. */
+  from: number;
+  bays: number;
+  /** Inner width of one bay. */
+  cell: number;
+  /** Wall left free on each side of the case. */
+  marginSide: number;
 }
+
+/**
+ * The three cases: for a phone, a tablet and a computer. Each one keeps its
+ * measures and only grows or shrinks with the stage, so the page can place every
+ * book in CSS, in the same spot as the 3D scene (see src/pages/books.astro).
+ */
+export const PLANS: CasePlan[] = [
+  { from: 0, bays: 1, cell: 330, marginSide: 12 },
+  { from: 700, bays: 2, cell: 360, marginSide: 20 },
+  { from: 1200, bays: 3, cell: 400, marginSide: 70 },
+];
+
+/** The plan for a stage of `cssW` CSS pixels. */
+export const casePlan = (cssW: number) => PLANS.findLast((p) => cssW >= p.from) ?? PLANS[0];
+
+/** Wall above the case, and floor in front of it, measured at the front of the case. */
+export const MARGIN = { top: 36, floor: 110 };
+/** The shelf is never drawn larger than this many CSS pixels per millimetre. */
+export const MAX_SCALE = 1.15;
+
+export interface Arrangement {
+  cells: Cell[];
+  size: CaseSize;
+  /** Width and height of the whole picture: the case and its margins. */
+  width: number;
+  height: number;
+}
+
+export function arrange(books: Book[], plan: CasePlan): Arrangement {
+  const cells = packCells(groupByGenre(books), plan.cell, plan.bays);
+  const size = caseSize(cells, plan.cell, plan.bays);
+  return {
+    cells,
+    size,
+    width: size.outer + (size.overhang + plan.marginSide) * 2,
+    height: size.height + MARGIN.top + MARGIN.floor,
+  };
+}
+
+/** Left inner edge of a cell, measured from the middle of the case. */
+export const cellLeft = (size: CaseSize, index: number) =>
+  -size.outer / 2 + size.side + (index % size.bays) * (size.cell + size.side);
+
+/** Top face of the board under a level, measured down from the top of the picture. */
+export const shelfLine = (size: CaseSize, level: number) => MARGIN.top + size.height - shelfTop(size, level);
 
 export interface CaseSize {
   bays: number;

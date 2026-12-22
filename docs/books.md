@@ -67,12 +67,20 @@ has a label for each genre in it.
 - `src/books/spine.ts`: draws spines, plain covers and labels on canvases.
 - `src/books/scene.ts`: the three.js scene. Loaded only on `/books`.
 - `src/books/mode.ts`: picks the 3D shelf or the flat one.
-- `src/pages/books.astro`: the page. It renders a flat CSS shelf first; the
-  script swaps in the 3D shelf when the device can draw it.
+- `src/pages/books.astro`: the page. It renders a flat CSS shelf first, and the
+  line of the site draws its boards.
+- `src/books/main.ts`: runs the page, and brings in the 3D shelf when the device
+  can draw it.
+
+The three cases (`PLANS` in `layout.ts`) have fixed measures, so the page puts
+every book in the same spot as the 3D scene does. That is how the bookcase can
+fade in around the books: the 3D camera starts very far away, where nothing has
+depth, and then comes in while its lens widens. The switch waits while a book is
+open on the flat shelf.
 
 The flat shelf is used when there is no WebGL 2, when the visitor asks for
 reduced motion or data saving, and on devices with little memory. The link
-under the shelf switches between the two; `?shelf=3d` or `?shelf=flat` forces one.
+at the top of the page switches between the two; `?shelf=3d` or `?shelf=flat` forces one.
 
 The canvas is see-through: the page is the wall. The stage is as wide as the
 window, so the floor runs from one side of the page to the other and fades
