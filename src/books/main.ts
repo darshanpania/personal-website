@@ -1,13 +1,20 @@
 // Entry for /books. The page is server-rendered as a flat shelf that works
-// everywhere; this script swaps in the 3D shelf when the device can draw it.
-import type { Book } from "./layout";
+// everywhere, and the line of the site draws its boards. When the device can
+// draw it, the 3D bookcase fades in around the same books.
+import { track } from "@/lib/track";
+import { flat as flatLine, type Shape } from "@/line/line";
+import { spread, type Point } from "@/line/shapes";
+import { onRoom } from "@/line/stage";
+import { arrange, casePlan, shelfLine, type Book } from "./layout";
 import { decideMode, decideQuality, type DeviceFacts, type ShelfMode } from "./mode";
 import type { Placement, Shelf } from "./scene";
 
 const STORE = "books-shelf";
 
-let shelf: Shelf | null = null;
-let cleanup: (() => void) | null = null;
+/** The flat shelf has the page to itself for this long, in milliseconds. */
+const ALONE = 1300;
+/** How long the bookcase takes to fade in or out. The same as in the CSS. */
+const FADE = 600;
 
 declare global {
   interface Window {
@@ -51,12 +58,6 @@ function facts(): DeviceFacts {
   };
 }
 
-// PostHog is loaded only in production by Base.astro. In dev, and for
-// visitors who block it, window.posthog is undefined and nothing is sent.
-function track(event: string, props: Record<string, unknown>) {
-  (window as unknown as { posthog?: { capture?: (e: string, p: unknown) => void } }).posthog?.capture?.(event, props);
-}
-
 const bookProps = (b: Book) => ({
   book_id: b.id,
   title: b.title,
@@ -91,10 +92,49 @@ function fill(el: HTMLElement, b: Book) {
   el.querySelector('[data-book="rating"]')?.setAttribute("aria-label", b.rating ? `My rating: ${b.rating} of 5` : "");
 }
 
-function init() {
+/** One line that runs along every board of the case, from side to side and down. */
+const boards =
+  (el: HTMLElement, books: Book[]): Shape =>
+  (line, out) => {
+    const { size, height } = arrange(books, casePlan(el.clientWidth));
+    const box = el.getBoundingClientRect();
+    const top = box.top + scrollY;
+    const scale = box.height / height;
+    const middle = box.left + box.width / 2;
+    const half = (size.outer / 2) * scale;
+    const turn = Math.min(26, half / 8);
+    const points: Point[] = [[-4, top + shelfLine(size, 0) * scale]];
+    for (let level = 0; level < size.levels; level++) {
+      const y = top + shelfLine(size, level) * scale;
+      const way = level % 2 ? -1 : 1;
+      if (level === size.levels - 1) {
+        points.push([way > 0 ? line.width + 4 : -4, y]);
+        break;
+      }
+      const below = top + shelfLine(size, level + 1) * scale;
+      const edge = middle + way * half;
+      for (let i = 0; i <= 8; i++) {
+        const a = (i / 8) * (Math.PI / 2);
+        points.push([edge - way * turn * (1 - Math.sin(a)), y + turn * (1 - Math.cos(a))]);
+      }
+      for (let i = 0; i <= 8; i++) {
+        const a = (i / 8) * (Math.PI / 2);
+        points.push([edge - way * turn * (1 - Math.cos(a)), below - turn * (1 - Math.sin(a))]);
+      }
+    }
+    spread(points, out.length / 2, out, 0);
+  };
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+const idle = () =>
+  new Promise<unknown>((done) =>
+    "requestIdleCallback" in window ? requestIdleCallback(done, { timeout: 1500 }) : setTimeout(done, 200),
+  );
+
+onRoom("books", (room) => {
   const root = document.getElementById("bookshelf");
-  if (!root || root.dataset.ready) return;
-  root.dataset.ready = "true";
+  if (!root) return;
+  const { signal } = room;
 
   const books: Book[] = JSON.parse(root.dataset.books ?? "[]");
   const byId = new Map(books.map((b) => [b.id, b]));
@@ -104,45 +144,20 @@ function init() {
   const flat = root.querySelector<HTMLElement>("[data-shelf-flat]")!;
   const dialog = root.querySelector<HTMLDialogElement>("[data-shelf-dialog]")!;
   const backdrop = root.querySelector<HTMLElement>("[data-shelf-backdrop]")!;
-  const toggle = root.querySelector<HTMLButtonElement>("[data-shelf-toggle]")!;
+  const toggle = document.querySelector<HTMLButtonElement>("[data-shelf-toggle]")!;
   const device = facts();
+  const line = boards(flat, books);
+  let shelf: Shelf | null = null;
   let mode: ShelfMode = "flat";
   let starting = false;
-  const off: (() => void)[] = [];
-  const on = <K extends keyof HTMLElementEventMap>(
-    el: HTMLElement | Document,
-    type: K | string,
-    fn: (e: Event) => void,
-  ) => {
-    el.addEventListener(type, fn);
-    off.push(() => el.removeEventListener(type, fn));
-  };
-
-  // The stage is as wide as the window, not the text column: the floor runs
-  // from one side of the page to the other.
-  const STAGE_MAX = 1680;
-  const bleed = () => {
-    const vw = document.documentElement.clientWidth;
-    const w = Math.min(vw, STAGE_MAX);
-    const left = root.getBoundingClientRect().left;
-    stage.style.width = `${w}px`;
-    stage.style.marginLeft = `${(vw - w) / 2 - left}px`;
-    stage.dataset.capped = String(w < vw);
-  };
-  bleed();
-  window.addEventListener("resize", bleed);
-  off.push(() => window.removeEventListener("resize", bleed));
-
-  const showToggle = () => {
-    toggle.hidden = !device.webgl2;
-    toggle.textContent = mode === "3d" ? "switch to flat shelf" : "switch to 3d shelf";
-  };
 
   const setMode = (next: ShelfMode) => {
     mode = next;
     root.dataset.mode = next;
-    stage.hidden = next !== "3d";
-    showToggle();
+    toggle.hidden = !device.webgl2;
+    toggle.textContent = next === "3d" ? "Flat shelf" : "3D shelf";
+    // The line draws the flat boards. When the wood comes, it straightens out above the case.
+    room.show(next === "3d" ? flatLine : line);
   };
 
   const onSelect = (book: Book | null, placement: Placement | null) => {
@@ -161,23 +176,27 @@ function init() {
   };
 
   // One event per shelf that the visitor sees: which view, and why.
-  const shown = (view: ShelfMode, quality: "high" | "low" | null, reason = "auto") =>
+  const shown = (view: ShelfMode, quality: "high" | "low" | null, reason: string) =>
     track("books_shelf_shown", { shelf: view, quality, reason, books: books.length });
-  let why = "auto";
 
-  const start3d = async () => {
+  /** Resolves when no book is out of the flat shelf. */
+  const putBack = () =>
+    new Promise<void>((done) => {
+      if (dialog.open) dialog.addEventListener("close", () => done(), { once: true });
+      else done();
+    });
+
+  const start3d = async (reason: string) => {
     if (shelf || starting) return;
     starting = true;
-    setMode("3d");
-    root.dataset.loading = "true";
+    stage.hidden = false;
     try {
       const { createShelf, DIM } = await import("./scene");
-      if (!document.body.contains(root)) return;
+      if (signal.aborted) return;
       const quality =
         (new URLSearchParams(location.search).get("quality") as "high" | "low" | null) ?? decideQuality(device);
-      shelf = await createShelf(stage, canvas, books, {
+      const made = await createShelf(stage, canvas, books, {
         quality,
-        dark: document.documentElement.classList.contains("dark"),
         onSelect,
         onDim: (amount) => {
           backdrop.style.opacity = String(amount * DIM);
@@ -185,28 +204,37 @@ function init() {
           root.dataset.open = amount > 0.001 ? "true" : "false";
         },
       });
-      window.__shelf = Object.assign(shelf, { ready: true });
-      shown("3d", quality, why);
+      await putBack();
+      if (signal.aborted) return made.dispose();
+      shelf = made;
+      window.__shelf = Object.assign(made, { ready: true });
+      setMode("3d");
+      // The wood is there before the camera moves.
+      setTimeout(() => shelf === made && made.arrive(), FADE * 0.7);
+      shown("3d", quality, reason);
     } catch (err) {
       console.warn("[books] 3D shelf failed, using the flat shelf", err);
-      stop3d();
       device.webgl2 = false;
-      setMode("flat");
+      stop3d();
       shown("flat", null, "3d_failed");
     } finally {
       starting = false;
-      delete root.dataset.loading;
     }
   };
 
   const stop3d = () => {
-    shelf?.dispose();
+    const old = shelf;
     shelf = null;
     delete window.__shelf;
     caption.dataset.open = "false";
     backdrop.style.opacity = "0";
     root.style.setProperty("--dim", "0");
     root.dataset.open = "false";
+    setMode("flat");
+    setTimeout(() => {
+      old?.dispose();
+      if (!shelf && !starting) stage.hidden = true;
+    }, FADE);
   };
 
   const openFlat = (b: Book) => {
@@ -227,61 +255,70 @@ function init() {
     dialog.showModal();
   };
 
-  // The flat shelf stays in the page in 3D mode, hidden from sight, so the
-  // books are still reachable by keyboard and screen reader.
-  on(flat, "click", (e) => {
-    const btn = (e.target as HTMLElement).closest<HTMLElement>("[data-book-id]");
-    const book = btn && byId.get(btn.dataset.bookId!);
-    if (!book) return;
-    if (mode === "3d" && shelf) {
-      shelf.select(shelf.selected() === book.id ? null : book.id);
-      stage.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    } else openFlat(book);
-  });
-  on(dialog, "click", (e) => {
-    if (e.target === dialog || (e.target as HTMLElement).closest("[data-shelf-close]")) dialog.close();
-  });
-  on(caption, "click", (e) => {
-    if ((e.target as HTMLElement).closest("[data-shelf-close]")) shelf?.select(null);
-  });
-  on(backdrop, "click", () => shelf?.select(null));
-  on(document, "keydown", (e) => {
-    if ((e as KeyboardEvent).key === "Escape" && shelf?.selected()) shelf.select(null);
-  });
-  on(toggle, "click", () => {
-    const next: ShelfMode = mode === "3d" ? "flat" : "3d";
-    try {
-      localStorage.setItem(STORE, next);
-    } catch {
-      /* storage blocked */
-    }
-    why = "toggle";
-    if (next === "3d") void start3d();
-    else {
-      stop3d();
-      setMode("flat");
-      shown("flat", null, why);
-    }
-  });
-
-  const themeWatch = new MutationObserver(() =>
-    shelf?.setTheme(document.documentElement.classList.contains("dark")),
+  // The flat shelf stays in the page in 3D mode, out of sight and in the same
+  // place, so the books are still reachable by keyboard and screen reader.
+  flat.addEventListener(
+    "click",
+    (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>("[data-book-id]");
+      const book = btn && byId.get(btn.dataset.bookId!);
+      if (!book) return;
+      if (shelf) shelf.select(shelf.selected() === book.id ? null : book.id);
+      else openFlat(book);
+    },
+    { signal },
   );
-  themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-
-  cleanup = () => {
-    themeWatch.disconnect();
-    for (const fn of off) fn();
-    stop3d();
-  };
+  dialog.addEventListener(
+    "click",
+    (e) => {
+      if (e.target === dialog || (e.target as HTMLElement).closest("[data-shelf-close]")) dialog.close();
+    },
+    { signal },
+  );
+  caption.addEventListener(
+    "click",
+    (e) => {
+      if ((e.target as HTMLElement).closest("[data-shelf-close]")) shelf?.select(null);
+    },
+    { signal },
+  );
+  backdrop.addEventListener("click", () => shelf?.select(null), { signal });
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape" && shelf?.selected()) shelf.select(null);
+    },
+    { signal },
+  );
+  toggle.addEventListener(
+    "click",
+    () => {
+      const next: ShelfMode = mode === "3d" ? "flat" : "3d";
+      try {
+        localStorage.setItem(STORE, next);
+      } catch {
+        /* storage blocked */
+      }
+      if (next === "3d") void start3d("toggle");
+      else {
+        stop3d();
+        shown("flat", null, "toggle");
+      }
+    },
+    { signal },
+  );
+  signal.addEventListener("abort", () => {
+    shelf?.dispose();
+    shelf = null;
+    delete window.__shelf;
+  });
 
   setMode("flat");
-  if (decideMode(device) === "3d") void start3d();
-  else shown("flat", null);
-}
-
-document.addEventListener("astro:page-load", init);
-document.addEventListener("astro:before-swap", () => {
-  cleanup?.();
-  cleanup = null;
+  if (decideMode(device) === "3d") {
+    void wait(ALONE)
+      .then(idle)
+      .then(() => {
+        if (!signal.aborted) void start3d("auto");
+      });
+  } else shown("flat", null, "auto");
 });

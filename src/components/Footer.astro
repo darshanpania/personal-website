@@ -2,26 +2,30 @@
 const year = new Date().getFullYear();
 ---
 
-<footer class="no-print border-t border-(--border)">
-  <div
-    class="mx-auto max-w-[640px] px-4 py-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 font-mono text-xs text-(--text-secondary)"
-  >
-    <span>© {year} darshan pania</span>
-    <span class="flex items-center gap-4">
-      <a
-        href="/rss.xml"
-        class="hover:text-(--mono-accent) transition-colors"
-      >
-        rss
-      </a>
-      <a
-        href="https://github.com/darshanpania/personal-website"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="hover:text-(--mono-accent) transition-colors"
-      >
-        source <span aria-hidden="true" class="icon-ext">↗</span>
-      </a>
-    </span>
-  </div>
+<footer class="site-footer no-print">
+  <span>© {year} Darshan Pania</span>
+  <span>
+    <a href="/rss.xml">RSS</a>
+    <a href="https://github.com/darshanpania/personal-website" target="_blank" rel="noopener noreferrer">Source</a>
+  </span>
 </footer>
+
+<style>
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 24px;
+    padding: 28px var(--gutter) calc(84px + env(safe-area-inset-bottom));
+    font-size: 15px;
+    color: var(--soft);
+  }
+  a {
+    display: inline-block;
+    padding: 6px 0;
+    margin-left: 18px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

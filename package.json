@@ -10,17 +10,19 @@
     "astro": "astro",
     "test": "vitest run",
     "newsletter:draft": "node scripts/newsletter-draft.mjs",
-    "books:cover": "node scripts/books-cover.mjs"
+    "books:cover": "node scripts/books-cover.mjs",
+    "posts:images": "node scripts/post-images.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.0.0",
     "@astrojs/rss": "^4.0.18",
     "@astrojs/sitemap": "^3.2.1",
     "@astrojs/vercel": "^9.0.5",
+    "@fontsource-variable/geist": "^5.3.1",
     "@fontsource/geist-mono": "^5.1.0",
-    "@fontsource/geist-sans": "^5.1.0",
     "@fontsource/libre-caslon-text": "^5.3.0",
     "@fontsource/michroma": "^5.3.0",
+    "@fontsource/newsreader": "^5.3.1",
     "@fontsource/oswald": "^5.3.0",
     "@fontsource/playfair-display": "^5.3.0",
     "@tailwindcss/vite": "^4.0.0",

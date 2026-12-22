@@ -13,11 +13,11 @@
       id="newsletter-inline-heading"
       class="text-base font-medium text-(--text-primary)"
     >
-      get the next one in your inbox
+      Get the next one in your inbox
     </h2>
     <p class="mt-2 text-sm text-(--text-secondary) leading-relaxed">
-      engineering, sci-fi, the occasional rant. one email when a new post drops,
-      none in between. no spam, no list-sharing, unsubscribe in one click.
+      Engineering, sci-fi, the occasional rant. One email when a new post drops,
+      none in between. No spam, no list-sharing, unsubscribe in one click.
     </p>
 
     <form
@@ -25,7 +25,7 @@
       class="mt-4 flex flex-col gap-2"
       novalidate
     >
-      <label class="sr-only" for="newsletter-inline-firstname">first name (optional)</label>
+      <label class="sr-only" for="newsletter-inline-firstname">First name (optional)</label>
       <input
         id="newsletter-inline-firstname"
         data-newsletter-firstname
@@ -33,8 +33,8 @@
         name="firstName"
         autocomplete="given-name"
         maxlength="100"
-        placeholder="first name (optional)"
-        class="rounded-md border border-(--border) bg-(--bg) px-3 py-2 font-mono text-sm text-(--text-primary) placeholder:text-(--text-secondary) focus:border-(--mono-accent) focus:outline-none"
+        placeholder="First name (optional)"
+        class="rounded-md border border-(--border) bg-(--bg) px-3 py-2.5 text-base text-(--text-primary) placeholder:text-(--text-secondary) focus:border-(--mono-accent) focus:outline-none"
       />
       <div class="flex flex-col gap-2 sm:flex-row">
         <label class="sr-only" for="newsletter-inline-email">email</label>
@@ -46,7 +46,7 @@
           required
           autocomplete="email"
           placeholder="you@example.com"
-          class="flex-1 rounded-md border border-(--border) bg-(--bg) px-3 py-2 font-mono text-sm text-(--text-primary) placeholder:text-(--text-secondary) focus:border-(--mono-accent) focus:outline-none"
+          class="flex-1 rounded-md border border-(--border) bg-(--bg) px-3 py-2.5 text-base text-(--text-primary) placeholder:text-(--text-secondary) focus:border-(--mono-accent) focus:outline-none"
         />
         <input
           data-newsletter-website
@@ -60,9 +60,9 @@
         <button
           data-newsletter-submit
           type="submit"
-          class="rounded-md bg-(--mono-accent) px-4 py-2 font-mono text-sm font-medium text-(--bg) hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-[opacity,transform] duration-150 active:scale-[0.98] motion-reduce:transform-none"
+          class="rounded-md bg-(--line) px-4 py-2 text-base font-medium text-(--bg) hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-[opacity,transform] duration-150 active:scale-[0.98] motion-reduce:transform-none"
         >
-          subscribe
+          Subscribe
         </button>
       </div>
     </form>
@@ -71,7 +71,7 @@
       data-newsletter-status
       role="status"
       aria-live="polite"
-      class="mt-2 min-h-[1.25rem] font-mono text-xs text-(--text-secondary)"
+      class="mt-2 min-h-[1.25rem] text-xs text-(--text-secondary)"
     ></p>
   </div>
 
@@ -79,10 +79,10 @@
     data-newsletter-success
     class="hidden text-sm text-(--text-primary)"
   >
-    <p class="font-mono text-(--mono-accent)">✓ almost there.</p>
+    <p class="text-(--mono-accent)">Almost there.</p>
     <p class="mt-1 text-(--text-secondary)">
-      check your inbox and click the confirm link — it expires in 48 hours.
-      then go read something else.
+      Check your inbox and click the confirm link. It expires in 48 hours.
+      Then go read something else.
     </p>
   </div>
 </section>

@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
+  arrange,
   casePlan,
+  cellLeft,
   caseSize,
   groupByGenre,
+  MAX_SCALE,
   packCells,
+  PLANS,
   resolveBook,
   SHELF,
+  shelfLine,
   shelfTop,
   thickness,
   type BookInput,
@@ -154,11 +159,25 @@ describe("casePlan", () => {
   });
 
   it("fits the case in the stage at a readable size", () => {
-    for (const w of [360, 390, 700, 940, 1240, 1680]) {
-      const { bays, cell, marginSide } = casePlan(w);
-      const metres = (bays * cell + (bays + 1) * 22 + 18) / 1000 + marginSide * 2;
+    for (let w = 340; w <= 1680; w += 20) {
+      const { width } = arrange([], casePlan(w));
+      const scale = Math.min(MAX_SCALE, w / width);
+      expect(width * scale).toBeLessThanOrEqual(w + 0.001);
       // CSS pixels for each millimetre of shelf.
-      expect(w / metres / 1000).toBeGreaterThan(0.8);
+      expect(scale).toBeGreaterThan(0.8);
+    }
+  });
+
+  it("puts every book inside its case, whatever the plan", () => {
+    const all = (books as BookInput[]).map(resolveBook);
+    for (const plan of PLANS) {
+      const { cells, size, height } = arrange(all, plan);
+      expect(cells.flatMap((c) => c.books)).toHaveLength(all.length);
+      cells.forEach((cell, i) => {
+        expect(cellLeft(size, i)).toBeGreaterThanOrEqual(-size.outer / 2 + size.side);
+        expect(cellLeft(size, i) + size.cell).toBeLessThanOrEqual(size.outer / 2 - size.side);
+        expect(shelfLine(size, Math.floor(i / size.bays))).toBeLessThan(height);
+      });
     }
   });
 });

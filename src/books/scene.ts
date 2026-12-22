@@ -8,7 +8,7 @@ import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { casePlan, caseSize, groupByGenre, packCells, shade, shelfTop, SHELF, type Book, type CaseSize } from "./layout";
+import { arrange, casePlan, cellLeft, MARGIN, MAX_SCALE, shade, shelfTop, SHELF, type Book, type CaseSize } from "./layout";
 import { drawLabel, drawPageEdges, drawPlainCover, drawSpine, loadSpineFonts } from "./spine";
 
 export type Quality = "high" | "low";
@@ -25,7 +25,6 @@ export interface Placement {
 
 export interface ShelfOptions {
   quality: Quality;
-  dark: boolean;
   onSelect: (book: Book | null, placement: Placement | null) => void;
   /** 0 to 1 while a book is held up: how far the page behind the stage should dim. */
   onDim: (amount: number) => void;
@@ -33,7 +32,8 @@ export interface ShelfOptions {
 
 export interface Shelf {
   select: (id: string | null) => void;
-  setTheme: (dark: boolean) => void;
+  /** Brings the camera in from far away, where the shelf looks flat. */
+  arrive: () => void;
   dispose: () => void;
   /** Test hook: step the animation without waiting for real frames. */
   advance: (seconds: number) => void;
@@ -47,12 +47,13 @@ export interface Shelf {
 const MM = 0.001;
 const FOV = 20;
 /**
- * Wall above the case and floor in front of it, in metres. The floor margin is
- * measured at the front of the case; the floor itself runs on toward the camera.
+ * How the bookcase takes over from the flat shelf. The camera starts this many
+ * times further back, with a lens that much longer. From there nothing has
+ * depth, so every book covers its flat twin. Then the camera comes in and the
+ * lens widens, and the fronts of the books stay where they are.
  */
-const MARGIN = { top: 0.036, floor: 0.11 };
-/** The shelf is never drawn larger than this many CSS pixels per metre. */
-const MAX_SCALE = 1150;
+const FAR = 24;
+const ARRIVE_SECONDS = 1.7;
 const SPINE_SETBACK = 0.016;
 /** CSS pixels at the foot of the stage where the floor fades into the page. */
 export const FLOOR_FADE = 64;
@@ -142,16 +143,17 @@ export async function createShelf(
   const fill = new THREE.DirectionalLight(0xdfe9ff, 0.5);
   // Lights the book that is held up; it comes on as the shelf dims.
   const reading = new THREE.DirectionalLight(0xfff6ea, 0);
-  // Stands in for the shelf lights in the dark theme when the case has too many shelves for real ones.
+  // Stands in for the shelf lights when the case has too many shelves for real ones.
   const wash = new THREE.DirectionalLight(0xffc98f, 0);
   scene.add(hemi, key, key.target, fill, reading, reading.target, wash, wash.target);
   const strips: THREE.RectAreaLight[] = [];
-  const glows: THREE.Mesh[] = [];
 
   // ---- shared textures and materials --------------------------------------
   const loader = new THREE.TextureLoader();
+  const woods: Promise<unknown>[] = [];
   const wood = (name: string, srgb: boolean) => {
-    const t = loader.load(`/textures/bookshelf/${name}.webp`, () => invalidate());
+    let t!: THREE.Texture;
+    woods.push(new Promise((done) => (t = loader.load(`/textures/bookshelf/${name}.webp`, done, undefined, done))));
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = maxAniso;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
@@ -160,7 +162,7 @@ export async function createShelf(
   const floorMap = wood("floor-color", true);
   const floorRough = wood("floor-rough", false);
   const floorMat = new THREE.MeshStandardMaterial({ map: floorMap, roughnessMap: floorRough, roughness: 0.82 });
-  const paintMat = new THREE.MeshStandardMaterial({ color: 0xf2efe9, roughness: 0.5 });
+  const paintMat = new THREE.MeshStandardMaterial({ color: 0x7a2236, roughness: 0.5 });
   const woodMap = wood("wood-color", true);
   const woodNormal = wood("wood-normal", false);
   const woodRough = wood("wood-rough", false);
@@ -316,6 +318,20 @@ export async function createShelf(
   /** Tangent of half the vertical field of view. */
   let halfTan = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
   let depth = 0.2;
+
+  /** 0 far away, 1 in place. */
+  let near = 0;
+  let arriving = false;
+  /** Sets the lens for how near the camera is, and returns its distance. */
+  const aim = () => {
+    const pull = 1 / FAR + (1 - 1 / FAR) * easeInOut(near);
+    const dist = (camZ - depth) / pull;
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(halfTan * pull));
+    camera.near = Math.max(0.1, Math.min(dist - 1.2, dist * 0.68));
+    camera.far = depth + dist + 2;
+    camera.updateProjectionMatrix();
+    return dist;
+  };
 
   /** Give a box UVs in real-world scale, so the grain is the same size on every board. */
   const worldUv = (g: THREE.BufferGeometry, grain: "x" | "y" | "z", scale: number) => {
@@ -481,22 +497,21 @@ export async function createShelf(
     world.clear();
     for (const s of strips) scene.remove(s);
     strips.length = 0;
-    glows.length = 0;
   };
 
   let builtFor = -1;
   let floorY = 0;
   let realStrips = true;
   const build = (cssW: number) => {
-    const plan = casePlan(cssW);
     // A real shelf is never perfectly dressed: each book sits a few millimetres in or out.
     const nudge = (id: string) => {
       let h = 9;
       for (let i = 0; i < id.length; i++) h = (h * 33 + id.charCodeAt(i)) >>> 0;
       return ((h % 1000) / 1000 - 0.5) * 0.007;
     };
-    const cells = packCells(groupByGenre(books), plan.cell, plan.bays);
-    size = caseSize(cells, plan.cell, plan.bays);
+    const plan = arrange(books, casePlan(cssW));
+    const { cells } = plan;
+    size = plan.size;
 
     const outer = size.outer * MM;
     const cellW = size.cell * MM;
@@ -509,10 +524,9 @@ export async function createShelf(
     const H = size.height * MM;
     depth = size.depth * MM;
 
-    const scale = Math.min(MAX_SCALE, cssW / (outer + over * 2 + plan.marginSide * 2));
-    const totalH = H + MARGIN.top + MARGIN.floor;
-    view = { w: cssW / scale, h: totalH, cssW, cssH: Math.round(totalH * scale) };
-    const top = view.h / 2 - MARGIN.top;
+    const scale = Math.min(MAX_SCALE, cssW / plan.width) / MM;
+    view = { w: cssW / scale, h: plan.height * MM, cssW, cssH: Math.round(plan.height * MM * scale) };
+    const top = view.h / 2 - MARGIN.top * MM;
     floorY = top - H;
     const level = (i: number) => floorY + shelfTop(size, i) * MM;
 
@@ -527,15 +541,13 @@ export async function createShelf(
     const dist = Math.max(view.h, view.w * 0.8) / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
     halfTan = view.h / 2 / dist;
     camZ = depth + dist;
-    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(halfTan));
     camera.aspect = view.w / view.h;
-    camera.near = Math.max(0.1, dist - 1.2);
-    camera.far = camZ + 2;
-    camera.updateProjectionMatrix();
+    aim();
 
     // ---- room: floor, skirting, and the shadows of the case on both ---------
-    // The floor runs from the wall to where it leaves the bottom of the view.
-    const floorD = depth + (MARGIN.floor / halfTan) * 1.15 + 0.1;
+    // The floor runs from the wall to where it leaves the bottom of the view,
+    // also when the camera is far away.
+    const floorD = depth + ((MARGIN.floor * MM) / halfTan) * FAR * 1.15 + 0.1;
     const floorW = view.w * 1.2 + 0.2;
     const fg = new THREE.PlaneGeometry(floorW, floorD);
     fg.rotateX(-Math.PI / 2);
@@ -621,7 +633,7 @@ export async function createShelf(
     for (let l = 0; l < size.levels; l++) {
       const y = level(l);
       for (let b = 0; b < size.bays; b++) {
-        const x0 = left + side + b * (cellW + side);
+        const x0 = cellLeft(size, b) * MM;
         add(woodBox(cellW, board, boardD, "x", woodMat), x0 + cellW / 2, y - board / 2, 0.006 + boardD / 2);
         const cell = cells[l * size.bays + b];
         if (!cell) continue;
@@ -681,13 +693,12 @@ export async function createShelf(
 
         const glow = new THREE.Mesh(new THREE.BoxGeometry(cellW - 0.02, 0.0016, 0.006), glowMat);
         add(glow, x0 + cellW / 2, y + clear - 0.0008, depth - 0.03);
-        glows.push(glow);
       }
 
-      // Warm strip light under the board above; it is lit only in the dark theme.
+      // Warm strip light under the board above.
       if (realStrips) {
         const inner = outer - side * 2;
-        const strip = new THREE.RectAreaLight(0xffc98f, 0, inner - 0.02, 0.012);
+        const strip = new THREE.RectAreaLight(0xffc98f, 26, inner - 0.02, 0.012);
         strip.position.set(0, y + clear - 0.004, depth - 0.03);
         strip.lookAt(0, y, depth - 0.11);
         scene.add(strip);
@@ -770,46 +781,22 @@ export async function createShelf(
     // The dimmer hangs just in front of the case and covers the whole view.
     dimmer.scale.set(view.w * 3, view.h * 3, 1);
     dimmer.position.set(0, 0, depth + over + 0.006);
-    applyTheme();
+    wash.intensity = realStrips ? 0 : 1.5;
     builtFor = cssW;
     if (selectedId) computeTarget();
   };
 
-  // ---- theme --------------------------------------------------------------
-  let dark = opts.dark;
-  const applyTheme = () => {
-    if (dark) {
-      shadowMats[0].opacity = 0.55;
-      shadowMats[1].opacity = 0.5;
-      shadowMats[2].opacity = 0.7;
-      hemi.intensity = 0.2;
-      hemi.color.set(0xc4cbd8);
-      key.intensity = 0.75;
-      key.color.set(0xe4dccf);
-      fill.intensity = 0.3;
-      scene.environmentIntensity = 0.1;
-      paintMat.color.set(0x34383c);
-      floorMat.color.set(0x9a948c);
-      for (const s of strips) s.intensity = 26;
-      wash.intensity = realStrips ? 0 : 1.5;
-      for (const g of glows) g.visible = true;
-    } else {
-      shadowMats[0].opacity = 0.22;
-      shadowMats[1].opacity = 0.2;
-      shadowMats[2].opacity = 0.42;
-      hemi.intensity = 1.25;
-      hemi.color.set(0xffffff);
-      key.intensity = 2.3;
-      key.color.set(0xfff3e2);
-      fill.intensity = 0.45;
-      scene.environmentIntensity = 0.42;
-      paintMat.color.set(0xf2efe9);
-      floorMat.color.set(0xffffff);
-      for (const s of strips) s.intensity = 0;
-      wash.intensity = 0;
-      for (const g of glows) g.visible = false;
-    }
-  };
+  // ---- light: an evening room, with the shelf lights on ---------------------
+  shadowMats[0].opacity = 0.55;
+  shadowMats[1].opacity = 0.5;
+  shadowMats[2].opacity = 0.7;
+  hemi.intensity = 0.5;
+  hemi.color.set(0xc4cbd8);
+  key.intensity = 1.5;
+  key.color.set(0xe4dccf);
+  fill.intensity = 0.3;
+  scene.environmentIntensity = 0.24;
+  floorMat.color.set(0x9a948c);
 
   // ---- post-processing ----------------------------------------------------
   let composer: EffectComposer | null = null;
@@ -1041,7 +1028,12 @@ export async function createShelf(
     const lookTarget = inside && !selectedId ? pointer : new THREE.Vector2(0, 0);
     look.lerp(lookTarget, 1 - Math.exp(-dt * 4));
     if (look.distanceTo(lookTarget) > 0.002) active = true;
-    camera.position.set(look.x * 0.035, look.y * 0.022, camZ);
+    if (arriving) {
+      near = Math.min(1, near + dt / ARRIVE_SECONDS);
+      arriving = near < 1;
+      active = true;
+    }
+    camera.position.set(look.x * 0.035, look.y * 0.022, depth + aim());
     camera.lookAt(look.x * 0.006, look.y * 0.004, depth);
 
     const tiltTarget = inside && selectedId ? pointer : new THREE.Vector2(0, 0);
@@ -1068,7 +1060,7 @@ export async function createShelf(
     // The page dims in display space; the scene is dimmed in linear light, so the
     // amount is converted to give the same result on screen.
     dimMat.opacity = 1 - (1 - dim * DIM) ** 2;
-    reading.intensity = dim * (dark ? 2.4 : 0.5);
+    reading.intensity = dim * 2.4;
     dimmer.visible = dim > 0.001;
     if (dim !== lastDim) opts.onDim((lastDim = dim));
     return active;
@@ -1093,6 +1085,16 @@ export async function createShelf(
   function invalidate() {
     if (!raf && !disposed && !frozen) raf = requestAnimationFrame(tick);
   }
+
+  // Draw the spines a few at a time, so the flat shelf still answers a tap.
+  let until = performance.now() + 10;
+  for (const book of books) {
+    spineTexture(book);
+    if (performance.now() < until) continue;
+    await new Promise((next) => setTimeout(next));
+    until = performance.now() + 10;
+  }
+  await Promise.all(woods);
 
   const ro = new ResizeObserver(resize);
   ro.observe(stage);
@@ -1131,9 +1133,8 @@ export async function createShelf(
       programs: renderer.info.programs?.length ?? 0,
       undressed: objects.filter((o) => !o.dressed).length,
     }),
-    setTheme(next: boolean) {
-      dark = next;
-      applyTheme();
+    arrive() {
+      arriving = true;
       invalidate();
     },
     advance(seconds: number) {

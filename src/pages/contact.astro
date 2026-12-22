@@ -1,104 +1,90 @@
 ---
 import Base from "@/layouts/Base.astro";
-import SocialIcon from "@/components/SocialIcon.astro";
 
-const reach = [
-  {
-    network: "email" as const,
-    label: "darshanpania@gmail.com",
-    href: "mailto:darshanpania@gmail.com",
-  },
-  {
-    network: "cal" as const,
-    label: "cal.com/darshanpania",
-    href: "https://cal.com/darshanpania",
-  },
-];
-
+const email = "darshanpania@gmail.com";
 const elsewhere = [
-  {
-    network: "github" as const,
-    label: "github / darshanpania",
-    href: "https://github.com/darshanpania",
-  },
-  {
-    network: "linkedin" as const,
-    label: "linkedin / darshanpania",
-    href: "https://linkedin.com/in/darshanpania",
-  },
-  {
-    network: "twitter" as const,
-    label: "twitter / @i_m_Pania",
-    href: "https://twitter.com/i_m_Pania",
-  },
-  {
-    network: "substack" as const,
-    label: "substack / lostmeanderingthoughts",
-    href: "https://lostmeanderingthoughts.substack.com/",
-  },
+  { label: "GitHub", href: "https://github.com/darshanpania" },
+  { label: "LinkedIn", href: "https://linkedin.com/in/darshanpania" },
+  { label: "X", href: "https://twitter.com/i_m_Pania" },
+  { label: "Substack", href: "https://lostmeanderingthoughts.substack.com/" },
 ];
 ---
 
-<Base title="contact — Darshan Pania" description="Reach me by email, schedule a call, or find me elsewhere on the internet.">
-  <h1 class="font-mono text-xl md:text-[1.5625rem] font-medium text-(--text-primary)">
-    contact
-  </h1>
+<Base
+  room="contact"
+  line="plane"
+  title="Contact — Darshan Pania"
+  description="Reach me by email, schedule a call, or find me elsewhere on the internet."
+  ogImage="/og/contact.png"
+  ogImageAlt="The words Say hello on light blue, with a paper plane drawn in one line."
+>
+  <h1 slot="above">Say hello</h1>
 
-  <p class="mt-6 text-(--text-primary) leading-7">
-    Email if it's important. Cal.com if you want a half-hour of my undivided
-    attention. Everything else is where I lurk, post, and occasionally argue
-    about Arsenal.
-  </p>
-
-  <section class="mt-10 fade-in">
-    <h2 class="font-mono text-xs uppercase tracking-wider text-(--text-secondary) mb-4">
-      reach me
-    </h2>
-    <ul class="space-y-3 font-mono text-sm">
+  <Fragment slot="below">
+    <p class="big">
+      <a class="link" href={`mailto:${email}`}>{email}</a>
+      <button type="button" class="pill" data-copy={email}>Copy</button>
+      <span class="copied" data-copied role="status"></span>
+    </p>
+    <p class="big">
+      <a class="link" href="https://cal.com/darshanpania" target="_blank" rel="noopener noreferrer">cal.com/darshanpania</a>
+    </p>
+    <p class="lead">
+      Email if it’s important. Cal.com if you want a half-hour of my undivided attention. Everything else is where I
+      lurk, post, and occasionally argue about Arsenal.
+    </p>
+    <p class="elsewhere">
       {
-        reach.map((l) => (
-          <li>
-            <a
-              href={l.href}
-              target={l.href.startsWith("http") ? "_blank" : undefined}
-              rel={l.href.startsWith("http") ? "noopener noreferrer" : undefined}
-              class="group inline-flex items-center gap-2 text-(--mono-accent) hover:underline underline-offset-4"
-            >
-              <span class="transition-transform duration-150 group-hover:-translate-y-px motion-reduce:transform-none">
-                <SocialIcon network={l.network} />
-              </span>
-              {l.label}
-              <span aria-hidden="true" class="ml-0.5 icon-ext">↗</span>
-            </a>
-          </li>
+        elsewhere.map((s) => (
+          <a class="link" href={s.href} target="_blank" rel="me noopener noreferrer">
+            {s.label}
+          </a>
         ))
       }
-    </ul>
-  </section>
-
-  <section class="mt-10 fade-in">
-    <h2 class="font-mono text-xs uppercase tracking-wider text-(--text-secondary) mb-4">
-      elsewhere
-    </h2>
-    <ul class="space-y-3 font-mono text-sm">
-      {
-        elsewhere.map((l) => (
-          <li>
-            <a
-              href={l.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="group inline-flex items-center gap-2 text-(--mono-accent) hover:underline underline-offset-4"
-            >
-              <span class="transition-transform duration-150 group-hover:-translate-y-px motion-reduce:transform-none">
-                <SocialIcon network={l.network} />
-              </span>
-              {l.label}
-              <span aria-hidden="true" class="ml-0.5 icon-ext">↗</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+    </p>
+  </Fragment>
 </Base>
+
+<script>
+  import "@/line/contact";
+</script>
+
+<style>
+  .big {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+    min-height: 46px;
+    font-size: clamp(18px, 5.2vw, 21px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  @media (min-width: 900px) {
+    .big {
+      font-size: clamp(21px, 2.2vw, 30px);
+    }
+  }
+  .pill {
+    font-size: 15px;
+    letter-spacing: 0;
+  }
+  .copied {
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  .lead {
+    margin-top: 14px;
+    font-size: clamp(17px, 1.4vw, 19px);
+  }
+  .elsewhere {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    margin-top: 6px;
+  }
+  .elsewhere a {
+    padding: 8px 0;
+  }
+</style>

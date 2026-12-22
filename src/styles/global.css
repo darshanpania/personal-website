@@ -1,9 +1,9 @@
 @import "tailwindcss";
-@import "@fontsource/geist-sans/400.css";
-@import "@fontsource/geist-sans/500.css";
-@import "@fontsource/geist-sans/600.css";
+@import "@fontsource-variable/geist";
 @import "@fontsource/geist-mono/400.css";
-@import "@fontsource/geist-mono/500.css";
+@import "@fontsource/newsreader/latin-400.css";
+@import "@fontsource/newsreader/latin-400-italic.css";
+@import "@fontsource/newsreader/latin-600.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -17,26 +17,83 @@
   }
 }
 
+/* ---- rooms ----
+   Three colours make a room: the wall, the ink on it, and the line. */
 :root {
-  --bg: #faf8f5;
-  --surface: #f0ede8;
-  --border: #ddd8d0;
-  --text-primary: #18130e;
-  --text-secondary: #6e655c;
-  --mono-accent: #3d5a80;
-}
+  --bg: #ffffff;
+  --ink: #111113;
+  --line: #e00613;
+  --soft: color-mix(in srgb, var(--ink) 72%, var(--bg));
 
-.dark {
-  --bg: #131516;
-  --surface: #1c1f21;
-  --border: #2c3035;
-  --text-primary: #e4e6e8;
-  --text-secondary: #7a8390;
-  --mono-accent: #7eb8a4;
+  /* Names used by the shared components. */
+  --surface: color-mix(in srgb, var(--ink) 8%, var(--bg));
+  --border: color-mix(in srgb, var(--ink) 24%, var(--bg));
+  --text-primary: var(--ink);
+  --text-secondary: var(--soft);
+  --mono-accent: var(--line);
+
+  --serif: "Newsreader", Georgia, serif;
+  --gutter: max(5vw, 20px);
+  --stage: max(100svh, 640px);
+  /* Where the line runs, from the top of the page. */
+  --ground: calc(var(--stage) * 0.56);
+}
+:root.dark {
+  --bg: #0e0e10;
+  --ink: #f3f3f1;
+  --line: #ff4a4f;
+}
+:root[data-room="writing"],
+:root[data-room="post"] {
+  --bg: #0f3b2d;
+  --ink: #f7f0dc;
+  --line: #ffc27a;
+}
+:root[data-room="projects"] {
+  --bg: #a33c18;
+  --ink: #fff3e0;
+  --line: #ffd08a;
+  --soft: color-mix(in srgb, var(--ink) 88%, var(--bg));
+}
+:root[data-room="books"] {
+  --bg: #45101d;
+  --ink: #ffeade;
+  --line: #ffb79c;
+}
+/* Three rooms are dark already. Only the two bright ones get a night version. */
+:root[data-room="resume"] {
+  --bg: #ffc91f;
+  --ink: #17130a;
+  --line: #17130a;
+}
+:root[data-room="resume"].dark {
+  --bg: #1e1706;
+  --ink: #ffe7a3;
+  --line: #ffc91f;
+}
+:root[data-room="contact"] {
+  --bg: #a9ddff;
+  --ink: #071b2b;
+  --line: #071b2b;
+}
+:root[data-room="contact"].dark {
+  --bg: #0a2033;
+  --ink: #e4f3ff;
+  --line: #a9ddff;
+}
+/* Rooms with a list need more space under the line on a phone. */
+:root:is([data-room="writing"], [data-room="projects"]) {
+  --ground: calc(var(--stage) * 0.45);
+}
+@media (min-width: 900px) {
+  :root,
+  :root:is([data-room="writing"], [data-room="projects"]) {
+    --ground: calc(var(--stage) * 0.6);
+  }
 }
 
 @theme {
-  --font-sans: "Geist Sans", system-ui, sans-serif;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
 
   --color-bg: var(--bg);
@@ -73,69 +130,19 @@ body {
 }
 
 @layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
   a {
     color: inherit;
     text-decoration: none;
   }
 
   :focus-visible {
-    outline: 2px solid var(--mono-accent);
-    outline-offset: 2px;
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
     border-radius: 2px;
-  }
-}
-
-/* Smooth color shift when the theme toggle flips. Applied transiently by
-   ThemeToggle so colors never animate on initial page load. */
-html.theme-transition,
-html.theme-transition *,
-html.theme-transition *::before,
-html.theme-transition *::after {
-  transition:
-    background-color 250ms ease-out,
-    border-color 250ms ease-out,
-    color 250ms ease-out !important;
-}
-
-/* Hidden state only applies when JS is running (html.js set in <head>),
-   so content is never invisible on slow connections or with JS disabled. */
-@media (prefers-reduced-motion: no-preference) {
-  html.js .fade-in {
-    opacity: 0;
-    transform: translateY(8px);
-    transition:
-      opacity 250ms ease-out,
-      transform 250ms ease-out;
-    transition-delay: var(--fade-delay, 0ms);
-  }
-
-  html.js .fade-in.visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.cursor-blink::after {
-  content: "|";
-  margin-left: 2px;
-  animation: blink 1s steps(1) infinite;
-  color: var(--mono-accent);
-  font-weight: 400;
-  transition: opacity 600ms ease-out;
-}
-
-/* Once typing finishes, the cursor bows out. */
-.cursor-done::after {
-  opacity: 0;
-}
-
-@keyframes blink {
-  50% { opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cursor-blink::after {
-    animation: none;
   }
 }
 
@@ -166,24 +173,6 @@ html.theme-transition *::after {
   a:hover .icon-back,
   .group:hover .icon-back {
     transform: translateX(-3px);
-  }
-}
-
-/* Row reveal when re-filtering the writing list. */
-@media (prefers-reduced-motion: no-preference) {
-  .row-reveal {
-    animation: row-reveal 250ms ease-out backwards;
-  }
-}
-
-@keyframes row-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -270,37 +259,229 @@ html.theme-transition *::after {
   to { stroke-dashoffset: 0; }
 }
 
-/* Reading progress bar on blog posts. */
-#reading-progress {
-  position: fixed;
+/* ---- the stage ---- */
+body {
+  position: relative;
+  overflow-x: clip;
+}
+.stage {
+  position: relative;
+  min-height: var(--stage);
+}
+.above {
+  height: var(--ground);
+  padding: clamp(24px, 4vw, 44px) var(--gutter) 0;
+}
+.below {
+  padding: 26px var(--gutter) 72px;
+}
+.stage h1 {
+  margin-left: -0.04em;
+  font-size: clamp(50px, 9.4vw, 128px);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+}
+.stage h1.serif {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+}
+.lead {
+  max-width: 35em;
+  font-size: clamp(18px, 1.9vw, 24px);
+  line-height: 1.6;
+}
+.lead + .lead {
+  margin-top: 12px;
+}
+.link {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid currentColor;
+  border-radius: 99px;
+  font-weight: 500;
+}
+.pill:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* These titles are sentences: on a phone they go around the switches. */
+@media (max-width: 599px) {
+  :root[data-room="note"] .stage h1 {
+    max-width: 4.6em;
+  }
+}
+
+/* Text comes up a little when a page opens. It is readable from the start. */
+@media (prefers-reduced-motion: no-preference) {
+  .stage h1,
+  .below > * {
+    animation: rise 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .below > :nth-child(1) {
+    animation-delay: 60ms;
+  }
+  .below > :nth-child(2) {
+    animation-delay: 120ms;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(22px);
+  }
+}
+
+/* ---- the line ---- */
+#line {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  height: var(--stage);
+  pointer-events: none;
+  view-transition-name: line;
+}
+#line svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#line path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#line .string {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 76px;
+  margin-top: -38px;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+#line .string:active {
+  cursor: grabbing;
+}
+#line .ball {
+  position: absolute;
+  z-index: 1;
   top: 0;
   left: 0;
-  height: 2px;
-  width: 100%;
-  background: var(--mono-accent);
-  transform-origin: left;
-  transform: scaleX(0);
-  z-index: 60;
-  pointer-events: none;
+  border-radius: 50%;
+  pointer-events: auto;
+  touch-action: none;
+}
+#line .ball path {
+  fill: var(--bg);
+  vector-effect: non-scaling-stroke;
+}
+#line [hidden] {
+  display: none;
+}
+#line circle {
+  fill: var(--bg);
+  stroke: var(--line);
+  stroke-width: 2.6;
+}
+#line .marker {
+  fill: var(--line);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #line path {
+    transition: stroke 350ms;
+  }
+  #line .dots {
+    animation: appear 300ms 700ms backwards;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+/* Without a script there is still a line. */
+html:not(.js) .above {
+  border-bottom: 2.6px solid var(--line);
+}
+
+/* ---- the switches at the top ---- */
+.tools {
+  position: absolute;
+  z-index: 5;
+  top: clamp(14px, 2.6vw, 34px);
+  right: var(--gutter);
+  display: flex;
+  gap: 6px;
+}
+@media (min-width: 900px) {
+  .tools {
+    gap: 16px;
+  }
+}
+.text-switch + .text-switch {
+  margin-left: 8px;
+}
+.text-switch {
+  min-height: 44px;
+  font-size: 15px;
+  opacity: 0.84;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---- from room to room ----
+   The next page opens as a circle from the tap, and the line, which has its own
+   layer, keeps moving on top. */
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: flood 620ms cubic-bezier(0.4, 0, 0.1, 1);
+  mix-blend-mode: normal;
+}
+::view-transition-group(line) {
+  animation: none;
+}
+::view-transition-old(line) {
+  display: none;
+}
+::view-transition-new(line) {
+  animation: none;
+}
+@keyframes flood {
+  from {
+    clip-path: circle(0 at var(--flood-x, 50%) var(--flood-y, 100%));
+  }
+  to {
+    clip-path: circle(var(--flood-r, 150vmax) at var(--flood-x, 50%) var(--flood-y, 100%));
+  }
 }
 
 @media print {
-  :root,
-  .dark {
+  :root:root:root {
     --bg: #ffffff;
+    --ink: #000000;
+    --line: #000000;
+    --soft: #444444;
     --surface: #ffffff;
     --border: #cccccc;
-    --text-primary: #000000;
-    --text-secondary: #444444;
-    --mono-accent: #000000;
   }
-  header, footer, #reading-progress, .no-print { display: none !important; }
-
-  /* Scroll-triggered reveals never fire for content below the fold when
-     printing — force everything visible so the PDF isn't blank past page 1. */
-  html.js .fade-in {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
+  .no-print { display: none !important; }
 }

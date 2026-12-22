@@ -1,10 +1,19 @@
 ---
 import "@/styles/global.css";
 import { ClientRouter } from "astro:transitions";
-import Header from "@/components/Header.astro";
+import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import Footer from "@/components/Footer.astro";
+import RoomNav from "@/components/RoomNav.astro";
+import ThemeToggle from "@/components/ThemeToggle.astro";
+import type { Drawing } from "@/line/shapes";
+
+/** Every page is a room with its own colours, set in src/styles/global.css. */
+type Room = "home" | "writing" | "post" | "projects" | "books" | "resume" | "contact" | "note";
 
 interface Props {
+  room: Room;
+  /** What the line draws when the page opens. Without it the line stays flat. */
+  line?: Drawing;
   title?: string;
   description?: string;
   ogType?: "website" | "article";
@@ -17,6 +26,8 @@ interface Props {
 }
 
 const {
+  room,
+  line,
   title = "Darshan Pania",
   description = "Senior Director of Engineering at CleverTap. Mobile SDKs, engineering teams, and the occasional side project.",
   ogType = "website",
@@ -26,6 +37,9 @@ const {
   publishedTime,
   jsonLd,
 } = Astro.props;
+
+/** The other rooms look the same by day and by night. */
+const hasNight = ["home", "resume", "contact", "note"].includes(room);
 
 const siteBase = Astro.site ?? new URL("https://darshanpania.me");
 const canonical = new URL(Astro.url.pathname, siteBase).href;
@@ -42,12 +56,13 @@ const posthogEnabled = import.meta.env.PROD && !!posthogKey;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-room={room}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="author" content="Darshan Pania" />
+    <link rel="preload" href={geist} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonical} />
     <meta property="og:title" content={title} />
@@ -120,44 +135,42 @@ const posthogEnabled = import.meta.env.PROD && !!posthogKey;
         });
       </script>
     )}
-    <noscript>
-      <style>.fade-in { opacity: 1 !important; transform: none !important; }</style>
-    </noscript>
   </head>
   <body>
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-md focus:bg-(--bg) focus:px-3 focus:py-2 focus:font-mono focus:text-sm focus:text-(--mono-accent) focus:border focus:border-(--border)"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-(--bg) focus:px-3 focus:py-2 focus:text-sm focus:border focus:border-(--border)"
     >
-      skip to content
+      Skip to content
     </a>
-    <Header />
-    <main id="main" class="mx-auto max-w-[640px] px-4 pt-12 pb-24">
+
+    {/* The line. It is carried from page to page, so it can turn from one drawing into the next. */}
+    <div id="line" transition:persist="line" class="no-print">
+      <svg aria-hidden="true"><path></path></svg>
+      <div class="string" aria-hidden="true"></div>
+      <button type="button" class="ball" aria-label="Kick the ball" hidden></button>
+    </div>
+
+    <slot name="bar" />
+    <div class="tools no-print">
+      <slot name="tools">
+        <button type="button" data-sound class="text-switch" aria-pressed="false">Sound is off</button>
+      </slot>
+      {hasNight && <ThemeToggle />}
+    </div>
+    {room !== "post" && <RoomNav />}
+
+    <main id="main">
+      <section class="stage" data-line={line}>
+        <div class="above"><slot name="above" /></div>
+        <div class="below"><slot name="below" /></div>
+      </section>
       <slot />
     </main>
     <Footer />
 
     <script>
-      const initFadeIns = () => {
-        const observer = new IntersectionObserver(
-          (entries) => {
-            // Stagger elements that enter together for a gentle cascade.
-            entries
-              .filter((e) => e.isIntersecting)
-              .forEach((e, i) => {
-                (e.target as HTMLElement).style.setProperty(
-                  "--fade-delay",
-                  `${Math.min(i * 40, 160)}ms`,
-                );
-                e.target.classList.add("visible");
-                observer.unobserve(e.target);
-              });
-          },
-          { threshold: 0.1, rootMargin: "0px 0px -40px 0px" },
-        );
-        document.querySelectorAll(".fade-in").forEach((el) => observer.observe(el));
-      };
-      document.addEventListener("astro:page-load", initFadeIns);
+      import "@/line/stage";
     </script>
   </body>
 </html>

@@ -1,64 +1,19 @@
 ---
 import Base from "@/layouts/Base.astro";
-import TypingName from "@/components/TypingName.astro";
-import SocialIcon from "@/components/SocialIcon.astro";
-import { getCollection } from "astro:content";
+import { latestWriting } from "@/lib/writing";
 
-interface Entry {
-  title: string;
-  date: Date;
-  href: string;
-  external: boolean;
-}
+const latest = (await latestWriting())[0];
 
-const externals = await getCollection("blog");
-const locals = await getCollection("posts", ({ data }) => !data.draft);
-
-const recent: Entry[] = [
-  ...externals.map((p) => ({
-    title: p.data.title,
-    date: p.data.date,
-    href: p.data.url,
-    external: true,
-  })),
-  ...locals.map((p) => ({
-    title: p.data.title,
-    date: p.data.date,
-    href: `/blog/${p.id}`,
-    external: false,
-  })),
-]
-  .sort((a, b) => b.date.getTime() - a.date.getTime())
-  .slice(0, 3);
-
-const fmt = (d: Date) =>
-  `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-
-const socials = [
-  {
-    network: "github" as const,
-    label: "github",
-    href: "https://github.com/darshanpania",
-  },
-  {
-    network: "linkedin" as const,
-    label: "linkedin",
-    href: "https://linkedin.com/in/darshanpania",
-  },
-  {
-    network: "twitter" as const,
-    label: "twitter",
-    href: "https://twitter.com/i_m_Pania",
-  },
-  {
-    network: "substack" as const,
-    label: "substack",
-    href: "https://lostmeanderingthoughts.substack.com/",
-  },
+const elsewhere = [
+  { label: "GitHub", href: "https://github.com/darshanpania" },
+  { label: "LinkedIn", href: "https://linkedin.com/in/darshanpania" },
+  { label: "X", href: "https://twitter.com/i_m_Pania" },
+  { label: "Substack", href: "https://lostmeanderingthoughts.substack.com/" },
 ];
 ---
 
 <Base
+  room="home"
   title="Darshan Pania"
   description="Senior Director of Engineering at CleverTap. Mobile SDKs, engineering teams, and AI-native developer tooling."
   jsonLd={JSON.stringify({
@@ -68,110 +23,155 @@ const socials = [
     "url": "https://darshanpania.me",
     "jobTitle": "Senior Director of Engineering",
     "worksFor": { "@type": "Organization", "name": "CleverTap" },
-    "sameAs": [
-      "https://github.com/darshanpania",
-      "https://linkedin.com/in/darshanpania",
-      "https://twitter.com/i_m_Pania",
-      "https://lostmeanderingthoughts.substack.com/",
-    ],
+    "sameAs": elsewhere.map((s) => s.href),
   })}
+  ogImage="/og/home.png"
+  ogImageAlt="Darshan Pania's name above one red line that draws a coffee cup, a sound wave, a laptop and a football."
 >
-  <section class="flex items-center gap-4">
-    <img
-      src="/images/avatar.jpg"
-      alt="Darshan Pania"
-      width="112"
-      height="112"
-      class="w-14 h-14 shrink-0 rounded-full border border-(--border) select-none transition-transform duration-300 hover:scale-105 hover:rotate-2 motion-reduce:transform-none"
-    />
-    <div class="space-y-2 min-w-0">
-      <TypingName text="Darshan Pania" />
-      <p class="text-(--mono-accent) text-base">
-        Senior Director of Engineering @ CleverTap
-      </p>
-    </div>
-  </section>
+  <Fragment slot="above">
+    <h1 class="name">Darshan <br />Pania</h1>
+    <script is:inline data-astro-rerun>
+      // Decided here, before the first paint, so the name never flashes.
+      // src/line/home.ts types it.
+      (() => {
+        let typed = null;
+        try {
+          typed = sessionStorage.getItem("typed");
+        } catch {
+          /* storage blocked */
+        }
+        if (typed || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        document.querySelector(".name").classList.add("waiting");
+      })();
+    </script>
+  </Fragment>
 
-  <hr class="my-8 border-0 border-t border-(--border) w-10" />
-
-  <section class="space-y-4 fade-in">
-    <p class="text-(--text-primary) text-base leading-7">
-      I build mobile SDKs and engineering teams at <a
-        href="https://clevertap.com"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-(--mono-accent) hover:underline underline-offset-4"
-        >CleverTap</a
-      >. 14+ years working on the infrastructure that powers engagement and
-      retention for thousands of apps all over the world.
+  <Fragment slot="below">
+    <p class="lead">I build mobile SDKs and engineering teams at CleverTap.</p>
+    <p class="lead">
+      Off the clock: <button type="button" class="word" data-draw="cup" aria-pressed="false">brewing coffee</button>, <button
+        type="button"
+        class="word"
+        data-draw="sound"
+        aria-pressed="false">music from all over</button
+      >, <button type="button" class="word" data-draw="planet" aria-pressed="false">writing sci-fi</button> and <button
+        type="button"
+        class="word"
+        data-draw="ball"
+        aria-pressed="false">following Arsenal</button
+      >.
     </p>
-    <p class="text-(--text-primary) text-base leading-7">
-      I love tinkering with AI tools, brewing my own coffee, listening to music
-      from all over the world, writing sci-fi, and following Arsenal FC.
-    </p>
-    <p class="text-(--text-primary) text-base leading-7">
-      I write about engineering leadership, AI workflows, mobile development,
-      and the occasional sci-fi story.
-    </p>
-  </section>
+    <p class="score" data-score aria-live="polite"></p>
+  </Fragment>
 
-  <section class="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-sm fade-in">
-    {
-      socials.map((s) => (
-        <a
-          href={s.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="group inline-flex items-center gap-1.5 text-(--mono-accent) hover:underline underline-offset-4"
-        >
-          <span class="transition-transform duration-150 group-hover:-translate-y-px motion-reduce:transform-none">
-            <SocialIcon network={s.network} />
-          </span>
-          {s.label}
-          <span aria-hidden="true" class="ml-0.5 icon-ext">↗</span>
-        </a>
-      ))
-    }
-  </section>
-
-  <section class="mt-14 fade-in">
-    <h2 class="font-mono text-xs uppercase tracking-wider text-(--text-secondary) mb-4">
-      recent writing
-    </h2>
-    <ul class="divide-y divide-(--border)">
+  <section class="latest">
+    <h2>Latest post</h2>
+    <a href={latest.href} target={latest.external ? "_blank" : undefined} rel={latest.external ? "noopener noreferrer" : undefined}>
+      {latest.title}
+    </a>
+    {latest.description && <p>{latest.description}</p>}
+    <p class="elsewhere">
+      <a class="link" href="/blog">All writing</a>
       {
-        recent.map((p) => (
-          <li>
-            <a
-              href={p.href}
-              target={p.external ? "_blank" : undefined}
-              rel={p.external ? "noopener noreferrer" : undefined}
-              class="group flex items-baseline justify-between gap-4 py-3"
-            >
-              <span class="inline-block text-(--text-primary) group-hover:text-(--mono-accent) transition-[color,transform] duration-150 group-hover:translate-x-1 motion-reduce:transform-none">
-                {p.title}
-                {p.external && (
-                  <span
-                    aria-hidden="true"
-                    class="ml-1 font-mono text-xs text-(--text-secondary) group-hover:text-(--mono-accent) transition-colors icon-ext"
-                  >
-                    ↗
-                  </span>
-                )}
-              </span>
-              <span class="font-mono text-xs text-(--text-secondary) shrink-0">
-                {fmt(p.date)}
-              </span>
-            </a>
-          </li>
+        elsewhere.map((s) => (
+          <a class="link" href={s.href} target="_blank" rel="me noopener noreferrer">
+            {s.label}
+          </a>
         ))
       }
-    </ul>
-    <a
-      href="/blog"
-      class="inline-block mt-4 font-mono text-sm text-(--mono-accent) hover:underline underline-offset-4"
-    >
-      all posts <span aria-hidden="true" class="icon-fwd">→</span>
-    </a>
+    </p>
   </section>
 </Base>
+
+<script>
+  import "@/line/home";
+</script>
+
+<style>
+  .word {
+    display: inline;
+    line-height: inherit;
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+  .word[aria-pressed="true"] {
+    color: var(--line);
+  }
+  .score {
+    min-height: 1.6em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .latest {
+    padding: clamp(40px, 7vw, 96px) var(--gutter) 24px;
+    border-top: 1px solid var(--border);
+  }
+  h2 {
+    font-size: 17px;
+    color: var(--soft);
+  }
+  h2 + a {
+    display: block;
+    max-width: 21em;
+    margin-top: 10px;
+    font: italic 400 clamp(32px, 4.6vw, 62px) / 1.05 var(--serif);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  @media (hover: hover) {
+    h2 + a:hover {
+      color: var(--line);
+    }
+  }
+  .latest p {
+    max-width: 56ch;
+    margin-top: 18px;
+    line-height: 1.6;
+  }
+  .latest .elsewhere {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    margin-top: 28px;
+  }
+  .elsewhere a {
+    padding: 8px 0;
+  }
+
+  /* The name types itself once. If the script never comes, it shows anyway. */
+  .waiting {
+    color: transparent;
+    animation: give-up 0s 4s forwards !important;
+  }
+  @keyframes give-up {
+    to {
+      color: var(--ink);
+    }
+  }
+</style>
+
+<style is:global>
+  .typing {
+    white-space: pre-line;
+    animation: none !important;
+  }
+  .typing .rest {
+    visibility: hidden;
+  }
+  .caret {
+    display: inline-block;
+    width: max(3px, 0.045em);
+    height: 0.8em;
+    margin: 0 calc(-0.045em - max(3px, 0.045em)) -0.08em 0.045em;
+    background: var(--line);
+  }
+  .drop {
+    position: absolute;
+    z-index: 3;
+    background: var(--line);
+    pointer-events: none;
+  }
+</style>

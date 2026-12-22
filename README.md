@@ -1,15 +1,15 @@
 # darshanpania.me
 
-A typography-first personal site for [Darshan Pania](https://darshanpania.me). Single column, content-first, minimal chrome. Warm paper background in light mode, cold precise dark in dark mode, with a sage-green / blue mono accent that gives the site its visual personality.
+A personal site for [Darshan Pania](https://darshanpania.me), drawn with one line. The line is flat under the name on Home and turns into something else in every room: a pen over the writing, a career that climbs, a paper plane, the boards of a bookshelf. It is one SVG path that stays on the page while the rest changes.
 
 ## Tech stack
 
 - **[Astro 5](https://astro.build)** with static output
 - **[Tailwind CSS v4](https://tailwindcss.com/blog/tailwindcss-v4)** via `@tailwindcss/vite`, configured through CSS `@theme` and a small set of root CSS variables
 - **[MDX](https://mdxjs.com)** for local long-form posts
-- **Geist Sans + Geist Mono** via `@fontsource`
+- **Geist** (variable) for text, **Newsreader** for everything about writing, **Geist Mono** for code, all via `@fontsource`
 - **TypeScript** end-to-end
-- **[Kalos](https://github.com/dk-marketplace/kalos)** governs the design tokens declared in `.kalos.yaml`
+- **[Kalos](https://github.com/dk-marketplace/kalos)** checks the colours of Home, day and night, declared in `.kalos.yaml`
 - Deployed on **Vercel**
 
 ## Getting started
@@ -25,25 +25,27 @@ npm run preview  # preview the built site
 
 ```text
 src/
-  layouts/Base.astro          shared HTML shell, sticky header, fade-in observer, no-flash theme script
-  components/                 Header, ThemeToggle, TypingName (animated headings), SocialIcon (inline brand SVGs), PostRow
-  pages/
-    index.astro               home — typing name, bio, social row, recent writing
-    blog/
-      index.astro             year-grouped list with client-side category filter (tech / fiction / non-fiction)
-      [...slug].astro         renders local MDX posts
-    projects.astro            list view from src/content/projects.json
-    resume.astro              experience, education, awards, speaking
-    contact.astro             email + cal.com under "reach me", socials under "elsewhere"
+  layouts/Base.astro          HTML shell: the persistent line, the switches at the top, the nav, page transitions
+  components/                 RoomNav, Footer, ThemeToggle, SocialIcon, newsletter forms
+  line/                       the line, see below
+  books/                      the bookshelf on /books, see docs/books.md
+  pages/                      one file per page, with its own styles
   content/
     blog.json                 link-out entries for posts published on Substack, Medium, etc.
     posts/*.mdx               local MDX posts rendered at /blog/<slug>
     projects.json             projects shown on /projects
   content.config.ts           Astro content collection schemas (Zod)
-  styles/global.css           Tailwind import, light/dark CSS variables, prose styles, keyframes
-docs/superpowers/specs/       design spec for the redesign
-.kalos.yaml                   design token + brand palette config (light + dark)
+  styles/global.css           the colours of each room, the stage, the page transition
 ```
+
+### The line
+
+- `src/line/shapes.ts` holds the drawings, and `src/line/stories.ts` the ones for the writing. Each one is a list of points, 300 px wide, that starts and ends on the ground (y = 0).
+- `src/line/line.ts` moves 900 points from one shape to the next and runs the plucked-string wave on top. It asks for frames only while something moves.
+- `src/line/stage.ts` runs for the whole visit. It keeps the line across page changes, handles pulling, sound and dark mode, and opens the next page as a circle from the tap.
+- `src/line/<page>.ts` holds what is special about a page. Each registers with `onRoom("<room>", …)` and gets an `AbortSignal` that ends when the visitor leaves.
+
+To add a drawing, write it in `stories.ts` and add its name to `NAMES` in `shapes.ts`. Posts, links and projects can then use it as `drawing`. Visitors who ask for reduced motion get the finished drawings without the movement.
 
 ## Writing a new post
 
@@ -61,11 +63,12 @@ Add an entry to `src/content/blog.json`:
   "category": "fiction",
   "platform": "Substack",
   "url": "https://lostmeanderingthoughts.substack.com/p/my-post",
-  "description": "Optional one-liner used for metadata."
+  "description": "Optional one-liner used for metadata.",
+  "drawing": "planet"
 }
 ```
 
-`category` must be exactly `tech`, `fiction`, or `non-fiction`. The entry shows up on `/blog` (sorted by date, year-grouped, filterable) with a `↗` next to the title; if it's in the latest three, it also shows in the home page's "recent writing".
+`category` must be exactly `tech`, `fiction`, or `non-fiction`. The entry shows up on `/blog`, sorted by date, with "On Substack" beside it. `drawing` is what the line draws for it, one of the names in `src/line/shapes.ts`; without it the line draws the one for the category. Parts of one story share a drawing; every other title has its own (`tests/line/writing.test.ts` checks this).
 
 ### Posting locally on darshanpania.me
 
@@ -77,6 +80,8 @@ title: "My Post"
 date: 2026-05-15
 category: tech
 description: "Used for metadata + social cards."
+coverImage: "/images/posts/my-post-cover.jpg"
+drawing: wave
 draft: false
 ---
 
@@ -85,6 +90,8 @@ the prose styles in `src/pages/blog/[...slug].astro`.
 ```
 
 The filename becomes the URL slug — `my-post.mdx` renders at `/blog/my-post`. `draft: true` keeps a post out of the listings while you work on it.
+
+`drawing` stands above the title and unwinds into the reading progress bar. Pictures go in `public/images/posts`; run `npm run posts:images` after adding one, which makes the small WebP that the page shows.
 
 `npm run build` validates every entry against the Zod schemas in `content.config.ts`, so a malformed date or unknown category fails the build rather than shipping silently.
 
@@ -141,30 +148,11 @@ flight. Those readers just sign up again.
 `/subscribed` renders four states — `confirmed`, `expired`, `invalid`,
 `error` — and anything unrecognised falls back to `invalid`.
 
-## Design tokens
+## Colours
 
-`src/styles/global.css` declares the canonical CSS variables for both modes:
+Every page is a room: `Base.astro` takes a `room`, and `src/styles/global.css` gives it four colours, `--bg`, `--ink`, `--line` and `--soft`. Home, Resume, Contact and the small pages also have a night version. Writing, Projects and Books are dark already and look the same day and night.
 
-| Token | Light | Dark |
-|---|---|---|
-| `--bg` | `#faf8f5` | `#131516` |
-| `--surface` | `#f0ede8` | `#1c1f21` |
-| `--border` | `#ddd8d0` | `#2c3035` |
-| `--text-primary` | `#18130e` | `#e4e6e8` |
-| `--text-secondary` | `#7c736a` | `#7a8390` |
-| `--mono-accent` | `#3d5a80` | `#7eb8a4` |
-
-Every link, accent, and brand mark uses `text-(--mono-accent)`, which switches automatically when the `.dark` class is applied to `<html>` (set by the no-flash inline script in `Base.astro` based on `localStorage` or system preference).
-
-The same tokens are mirrored in `.kalos.yaml` so Kalos can validate design artifacts (e.g. Pencil mockups) against the same constraints.
-
-## Conventions
-
-- **Content width:** 640px max, centered.
-- **Page headings** use the `TypingName` component for the typing animation + cursor blink.
-- **External links** add `target="_blank"`, `rel="noopener noreferrer"`, and visually trail with `↗`.
-- **Internal links** within the site stay un-decorated unless they're in prose.
-- **Geist Mono** is reserved for the brand mark, page titles, dates, tags, social labels, and code — body and post copy are Geist Sans.
+The night version follows the device until the visitor uses the moon at the top. The inline script in `Base.astro` sets the `.dark` class before the first paint.
 
 ## Deploy
 

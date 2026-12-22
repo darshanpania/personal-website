@@ -1,5 +1,10 @@
 import { defineCollection, z } from "astro:content";
 import { glob, file } from "astro/loaders";
+import { NAMES } from "./line/shapes";
+
+// What the line draws for an entry. Without one, writing falls back to a
+// drawing for its category.
+const drawing = z.enum(NAMES);
 
 // External writing — links to posts published on Substack, Medium, etc.
 const blog = defineCollection({
@@ -12,6 +17,7 @@ const blog = defineCollection({
     platform: z.string(),
     url: z.string().url(),
     description: z.string().optional(),
+    drawing: drawing.optional(),
   }),
 });
 
@@ -24,6 +30,7 @@ const posts = defineCollection({
     category: z.enum(["tech", "fiction", "non-fiction"]),
     description: z.string().optional(),
     coverImage: z.string().startsWith("/images/posts/").optional(),
+    drawing: drawing.optional(),
     draft: z.boolean().default(false),
   }),
 });
@@ -37,6 +44,7 @@ const projects = defineCollection({
     description: z.string(),
     link: z.string().url(),
     order: z.number().default(0),
+    drawing: drawing.default("ball"),
   }),
 });
 

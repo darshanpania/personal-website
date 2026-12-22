@@ -1,76 +1,54 @@
 ---
+// A moon to go dark, a sun to come back: one turns out as the other turns in.
+// src/line/stage.ts handles the click.
 ---
-<button
-  id="theme-toggle"
-  type="button"
-  aria-label="Toggle theme"
-  aria-pressed="false"
-  class="text-text-secondary hover:text-text-primary transition-colors text-sm p-2 -m-2"
->
-  <span class="relative inline-block w-4 h-4 align-middle">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-4 h-4 sun-icon absolute inset-0">
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round" />
-    </svg>
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 moon-icon absolute inset-0">
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-    </svg>
-  </span>
+
+<button type="button" data-dark class="dark-switch" aria-label="Dark mode" title="Dark mode" aria-pressed="false">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <g class="moon"><path d="M20.2 14.6A8.6 8.6 0 1 1 9.4 3.8a6.9 6.9 0 0 0 10.8 10.8Z"></path></g>
+    <g class="sun">
+      <circle cx="12" cy="12" r="4.3"></circle>
+      <path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"></path>
+    </g>
+  </svg>
 </button>
 
 <style>
-  .sun-icon,
-  .moon-icon {
-    opacity: 1;
-    transform: rotate(0deg) scale(1);
+  .dark-switch {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    min-height: 44px;
+    margin-right: -6px;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .sun-icon,
-    .moon-icon {
-      transition:
-        opacity 200ms ease-out,
-        transform 300ms ease-out;
+  svg {
+    width: 24px;
+    height: 24px;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  g {
+    transform-origin: 12px 12px;
+    transition:
+      transform 600ms cubic-bezier(0.3, 0, 0.1, 1),
+      opacity 250ms;
+  }
+  /* The class on <html> is there before the first paint, so the icon is too. */
+  :global(html:not(.dark)) .sun,
+  :global(html.dark) .moon {
+    opacity: 0;
+    transform: rotate(-100deg) scale(0.4);
+  }
+  @media (hover: hover) {
+    :global(html:not(.dark)) .dark-switch:hover .moon {
+      transform: rotate(-16deg);
     }
-  }
-  :global(.dark) .sun-icon {
-    opacity: 0;
-    transform: rotate(90deg) scale(0.5);
-  }
-  :global(html:not(.dark)) .moon-icon {
-    opacity: 0;
-    transform: rotate(-90deg) scale(0.5);
+    :global(html.dark) .dark-switch:hover .sun {
+      transform: rotate(45deg);
+    }
   }
 </style>
-
-<script>
-  // Delegated handler registered once on the persistent document, so the
-  // toggle keeps working after view transitions swap the button element.
-  const syncPressed = () => {
-    document
-      .getElementById("theme-toggle")
-      ?.setAttribute(
-        "aria-pressed",
-        String(document.documentElement.classList.contains("dark")),
-      );
-  };
-
-  document.addEventListener("click", (e) => {
-    if (!(e.target instanceof Element) || !e.target.closest("#theme-toggle")) return;
-    const root = document.documentElement;
-    const next = root.classList.contains("dark") ? "light" : "dark";
-
-    // Animate the color swap, but never on regular page loads.
-    root.classList.add("theme-transition");
-    window.setTimeout(() => root.classList.remove("theme-transition"), 300);
-
-    root.classList.toggle("dark", next === "dark");
-    try {
-      localStorage.setItem("theme", next);
-    } catch {
-      /* storage blocked — apply for the session anyway */
-    }
-    syncPressed();
-  });
-
-  document.addEventListener("astro:page-load", syncPressed);
-</script>
