@@ -47,7 +47,8 @@ export function picture(name: Drawing): Shape {
   return shape;
 }
 
-export const isWide = (width: number) => width >= 900;
+/** True when a title and a drawing fit side by side: on a computer, or a phone on its side. */
+export const isWide = ({ width, ground }: { width: number; ground: number }) => width >= 900 || width > ground * 1.9;
 
 export class Line {
   width = 1;
@@ -115,7 +116,7 @@ export class Line {
 
   /** Size and left edge of the space a picture is drawn in. */
   box() {
-    const wide = isWide(this.width);
+    const wide = isWide(this);
     const room = this.ground - (wide ? 56 : this.width * 0.27 + 48);
     const scale = Math.min(room, this.width * (wide ? 0.36 : 0.82)) / 300;
     return { scale, left: wide ? this.width * 0.93 - 300 * scale : (this.width - 300 * scale) / 2 };

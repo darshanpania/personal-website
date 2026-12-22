@@ -86,7 +86,7 @@ export class Football {
   private step = (dt: number) => {
     const { line, ball } = this;
     if (!ball) return false;
-    ball.r += ((isWide(line.width) ? 48 : 40) - ball.r) * Math.min(1, dt / 140);
+    ball.r += ((isWide(line) ? 48 : 40) - ball.r) * Math.min(1, dt / 140);
     ball.vy += GRAVITY * dt;
     ball.x += ball.vx * dt;
     ball.y += ball.vy * dt;

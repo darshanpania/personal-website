@@ -1,7 +1,7 @@
 // The resume's climb: one step per job, spaced by real dates. The marker rides
 // the line from job to job, and each dot leads to that job in the text below.
 import { spread, type Point } from "./shapes";
-import { POINTS, type Shape } from "./line";
+import { isWide, POINTS, type Shape } from "./line";
 import { onRoom, still } from "./stage";
 
 interface Step {
@@ -29,7 +29,7 @@ onRoom("resume", (stage) => {
 
   const climb: Shape = ({ width, ground }, out) => {
     const margin = Math.max(width * 0.05, 24);
-    const top = width >= 900 ? 122 : width * 0.27 + 62;
+    const top = isWide({ width, ground }) ? 122 : width * 0.27 + 62;
     const span = steps[last].year + 0.15 - steps[0].year;
     dots = steps.map((s, i) => [
       margin + ((s.year - steps[0].year) / span) * (width - 2 * margin),
