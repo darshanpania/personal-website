@@ -16,7 +16,7 @@ export interface Entry {
 
 /** What the line draws for a kind of writing, and for an entry without a drawing of its own. */
 export const byCategory: Record<Entry["category"], Drawing> = {
-  tech: "gears",
+  tech: "laptop",
   fiction: "planet",
   "non-fiction": "glasses",
 };

@@ -24,6 +24,7 @@ export const NAMES = [
   // For the writing: one for each kind, and one for each title or series.
   "quill",
   "glasses",
+  "laptop",
   "cage",
   "bowl",
   "rocket",

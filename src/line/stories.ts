@@ -394,3 +394,21 @@ export function phone(): Point[] {
     [98, 0], [202, 0],
   ];
 }
+
+/** Tech: a laptop with a code tag, which hangs from the edges of the screen. */
+export function laptop(): Point[] {
+  const [left, right, top, y] = [54, 246, -176, -105];
+  const corner = (x: number, from: number) => arc(x, top + 14, 14, 14, from, from + TAU / 4, 9);
+  return [
+    [38, 0], [20, -18], [left, -18], [left, y],
+    ...there([[90, y], [118, y - 32], [90, y], [118, y + 32]]),
+    [left, y],
+    ...corner(left + 14, TAU / 2),
+    ...corner(right - 14, TAU * 0.75),
+    [right, y],
+    ...there([[210, y], [182, y - 32], [210, y], [182, y + 32]]),
+    [right, y], [right, -18],
+    ...there([[137, -18], [163, y - 42]]),
+    [280, -18], [20, -18], [280, -18], [262, 0], [38, 0], [262, 0],
+  ];
+}
