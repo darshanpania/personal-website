@@ -78,6 +78,8 @@ const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encod
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Share on X (Twitter)"
+        data-track="post_shared"
+        data-track-props={JSON.stringify({ slug: post.id, to: "X" })}
         class="p-2 rounded-md text-(--mono-accent) hover:bg-(--surface) transition-[background-color,transform] duration-150 hover:scale-110 active:scale-95 motion-reduce:transform-none"
       >
         <SocialIcon network="twitter" class="w-4 h-4" />
@@ -88,6 +90,8 @@ const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encod
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Share on LinkedIn"
+        data-track="post_shared"
+        data-track-props={JSON.stringify({ slug: post.id, to: "LinkedIn" })}
         class="p-2 rounded-md text-(--mono-accent) hover:bg-(--surface) transition-[background-color,transform] duration-150 hover:scale-110 active:scale-95 motion-reduce:transform-none"
       >
         <SocialIcon network="linkedin" class="w-4 h-4" />
@@ -96,6 +100,8 @@ const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encod
       <button
         id="copy-url-btn"
         aria-label="Copy link"
+        data-track="post_shared"
+        data-track-props={JSON.stringify({ slug: post.id, to: "Copied link" })}
         class="p-2 rounded-md text-(--mono-accent) hover:bg-(--surface) transition-[background-color,transform] duration-150 hover:scale-110 active:scale-95 motion-reduce:transform-none"
       >
         <svg id="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4">
@@ -178,8 +184,10 @@ const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encod
   });
 </script>
 
+{/* data-astro-rerun: a post opened again in the same visit counts again. */}
 <script
   is:inline
+  data-astro-rerun
   define:vars={{
     slug: post.id,
     title: post.data.title,

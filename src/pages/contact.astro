@@ -22,12 +22,12 @@ const elsewhere = [
 
   <Fragment slot="below">
     <p class="big">
-      <a class="link" href={`mailto:${email}`}>{email}</a>
+      <a class="link" href={`mailto:${email}`} data-track="contact_opened" data-track-props={JSON.stringify({ to: "Email" })}>{email}</a>
       <button type="button" class="pill" data-copy={email}>Copy</button>
       <span class="copied" data-copied role="status"></span>
     </p>
     <p class="big">
-      <a class="link" href="https://cal.com/darshanpania" target="_blank" rel="noopener noreferrer">cal.com/darshanpania</a>
+      <a class="link" href="https://cal.com/darshanpania" target="_blank" rel="noopener noreferrer" data-track="contact_opened" data-track-props={JSON.stringify({ to: "Cal.com" })}>cal.com/darshanpania</a>
     </p>
     <p class="lead">
       Email if it’s important. Cal.com if you want a half-hour of my undivided attention. Everything else is where I
@@ -36,7 +36,7 @@ const elsewhere = [
     <p class="elsewhere">
       {
         elsewhere.map((s) => (
-          <a class="link" href={s.href} target="_blank" rel="me noopener noreferrer">
+          <a class="link" href={s.href} target="_blank" rel="me noopener noreferrer" data-track="contact_opened" data-track-props={JSON.stringify({ to: s.label })}>
             {s.label}
           </a>
         ))

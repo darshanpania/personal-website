@@ -21,7 +21,7 @@ const projects = (await getCollection("projects"))
     {
       projects.map((p, i) => (
         <li>
-          <a class:list={["row", { current: i === 0 }]} href={p.link} target="_blank" rel="noopener noreferrer" data-draw={p.drawing}>
+          <a class:list={["row", { current: i === 0 }]} href={p.link} target="_blank" rel="noopener noreferrer" data-track="project_opened" data-track-props={JSON.stringify({ project: p.name })} data-draw={p.drawing}>
             <span class="link">{p.name}</span>
             {p.onGitHub && <span class="where">GitHub</span>}
           </a>
@@ -35,7 +35,7 @@ const projects = (await getCollection("projects"))
       projects.map((p) => (
         <article>
           <h2>
-            <a class="link" href={p.link} target="_blank" rel="noopener noreferrer">
+            <a class="link" href={p.link} target="_blank" rel="noopener noreferrer" data-track="project_opened" data-track-props={JSON.stringify({ project: p.name })}>
               {p.name}
             </a>
           </h2>

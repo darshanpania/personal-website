@@ -1,5 +1,6 @@
 // The resume's climb: one step per job, spaced by real dates. The marker rides
 // the line from job to job, and each dot leads to that job in the text below.
+import { track } from "@/lib/track";
 import { spread, type Point } from "./shapes";
 import { isWide, POINTS, type Shape } from "./line";
 import { onRoom, still } from "./stage";
@@ -88,7 +89,12 @@ onRoom("resume", (stage) => {
     later.disabled = i === last;
     line.wake();
   };
+  const step = (by: number) => {
+    choose(at + by);
+    track("resume_stepped", { job: steps[at].title });
+  };
   const open = () => {
+    track("resume_read", { job: steps[at].title });
     const job = document.getElementById(steps[at].to)!;
     document.querySelector(".here")?.classList.remove("here");
     job.classList.add("here");
@@ -108,8 +114,8 @@ onRoom("resume", (stage) => {
   });
   choose(last);
 
-  earlier.addEventListener("click", () => choose(at - 1), { signal });
-  later.addEventListener("click", () => choose(at + 1), { signal });
+  earlier.addEventListener("click", () => step(-1), { signal });
+  later.addEventListener("click", () => step(1), { signal });
   read.addEventListener("click", open, { signal });
 
   const above = el.querySelector<HTMLElement>(".above")!;
@@ -133,4 +139,6 @@ onRoom("resume", (stage) => {
   document
     .querySelector("[data-print]")
     ?.addEventListener("click", () => window.print(), { signal });
+  // Also when somebody prints from the browser's own menu.
+  window.addEventListener("beforeprint", () => track("resume_printed"), { signal });
 });

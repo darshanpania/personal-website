@@ -157,3 +157,26 @@ The night version follows the device until the visitor uses the moon at the top.
 ## Deploy
 
 `vercel.com` autodetects Astro from `astro.config.mjs` and `package.json`. No special build command needed.
+
+## Analytics
+
+PostHog loads from `Base.astro` in production only. It records page views and clicks by itself. These are the events the site sends on top:
+
+| Event | When | Properties |
+| --- | --- | --- |
+| `story_opened` | A title in Writing, or the latest post on Home, is opened. | `title`, `category`, `platform`, `from` |
+| `blog_post_view` | A post on this site is shown. | `slug`, `title`, `category` |
+| `post_shared` | A share button under a post is used. | `slug`, `to`, `from` |
+| `writing_filtered` | A filter in Writing is pressed. | `category` |
+| `project_opened` | A project is opened. | `project`, `from` |
+| `contact_opened` | Email, calendar or a social link is opened. | `to`, `from` |
+| `email_copied` | The address on Contact is copied. | |
+| `resume_stepped` | Earlier or Later is pressed. | `job` |
+| `resume_read` | "Read in full", or a dot on the climb, is pressed. | `job` |
+| `resume_printed` | The resume is printed or saved as a PDF. | |
+| `drawing_opened` | A word on Home draws its picture. | `drawing` |
+| `football_played` | A game of keepy-uppy ends. | `best` |
+| `line_plucked` | The line is pulled, once per page load. | `room` |
+| `theme_changed`, `sound_changed` | A switch at the top is used. | `theme`, `on` |
+
+`from` is the page (`data-room`). To count a link, give it `data-track` and `data-track-props`; for anything else call `track()` (both in `src/lib/track.ts`). The events of Books are in [docs/books.md](docs/books.md), and those of the newsletter in `src/scripts/newsletter.ts`.
