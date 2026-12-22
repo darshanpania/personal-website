@@ -3,6 +3,7 @@ import Base from "@/layouts/Base.astro";
 import SocialIcon from "@/components/SocialIcon.astro";
 import NewsletterInline from "@/components/NewsletterInline.astro";
 import NewsletterModal from "@/components/NewsletterModal.astro";
+import { smallPicture } from "@/lib/post-images";
 import { getCollection, render } from "astro:content";
 
 export async function getStaticPaths() {
@@ -16,14 +17,13 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 
-// Prev/next among local posts, newest first.
-const allPosts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
+// The next older post, and the newest one after the oldest.
+const all = (await getCollection("posts", ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
-const currentIndex = allPosts.findIndex((p) => p.id === post.id);
-const newerPost = currentIndex > 0 ? allPosts[currentIndex - 1] : null;
-const olderPost =
-  currentIndex < allPosts.length - 1 ? allPosts[currentIndex + 1] : null;
+const next = all[(all.findIndex((p) => p.id === post.id) + 1) % all.length];
+
+const cover = post.data.coverImage && (smallPicture(post.data.coverImage) ?? { src: post.data.coverImage });
 
 const wordsPerMinute = 220;
 const wordCount = post.body?.split(/\s+/).length ?? 0;
@@ -38,6 +38,8 @@ const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encod
 ---
 
 <Base
+  room="post"
+  line={post.data.drawing ?? "bulb"}
   title={`${post.data.title} — Darshan Pania`}
   description={post.data.description}
   ogType="article"
@@ -57,36 +59,19 @@ const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encod
     "url": new URL(`/blog/${post.id}`, Astro.site ?? "https://darshanpania.me").href,
   })}
 >
-  <div id="reading-progress" aria-hidden="true"></div>
+  <div slot="bar" class="post-bar no-print"><a href="/blog">All writing</a></div>
 
-  <a
-    href="/blog"
-    class="font-mono text-sm text-(--mono-accent) hover:underline underline-offset-4"
-  >
-    <span aria-hidden="true" class="icon-back">←</span> writing
-  </a>
+  <article>
+    <h1>{post.data.title}</h1>
+    <p class="when">{fmt(post.data.date)} · {readMinutes} min read</p>
+    {cover && <img class="cover" {...cover} alt="" decoding="async" />}
 
-  <article class="mt-8">
-    {post.data.coverImage && (
-      <img
-        src={post.data.coverImage}
-        alt={post.data.title}
-        class="w-full aspect-video rounded-lg object-cover mb-8"
-      />
-    )}
-    <h1 class="text-xl md:text-[1.5625rem] font-medium text-(--text-primary) leading-tight">
-      {post.data.title}
-    </h1>
-    <p class="mt-3 font-mono text-sm text-(--text-secondary)">
-      {fmt(post.data.date)} · {readMinutes} min read
-    </p>
-
-    <div class="prose-custom mt-10">
+    <div class="prose">
       <Content />
     </div>
 
-    <div class="mt-12 pt-8 border-t border-(--border) flex items-center gap-1">
-      <span class="font-mono text-sm text-(--text-secondary) mr-2">share</span>
+    <div class="no-print mt-12 pt-8 border-t border-(--border) flex items-center gap-1">
+      <span class="text-[15px] text-(--text-secondary) mr-2">Share</span>
 
       <a
         href={tweetUrl}
@@ -125,52 +110,28 @@ const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encod
         id="copy-feedback"
         role="status"
         aria-live="polite"
-        class="font-mono text-xs text-(--text-secondary) opacity-0 transition-opacity duration-200"
+        class="text-sm text-(--text-secondary) opacity-0 transition-opacity duration-200"
       ></span>
     </div>
 
-    {(newerPost || olderPost) && (
-      <nav
-        aria-label="More posts"
-        class="mt-12 pt-8 border-t border-(--border) flex flex-col gap-3 sm:flex-row sm:justify-between sm:gap-8"
-      >
-        {olderPost ? (
-          <a
-            href={`/blog/${olderPost.id}`}
-            class="group flex-1 min-w-0"
-          >
-            <span class="font-mono text-xs text-(--text-secondary)">
-              <span aria-hidden="true" class="icon-back">←</span> older
-            </span>
-            <span class="mt-1 block text-sm text-(--text-primary) group-hover:text-(--mono-accent) transition-colors">
-              {olderPost.data.title}
-            </span>
-          </a>
-        ) : (
-          <span class="flex-1" aria-hidden="true" />
-        )}
-        {newerPost ? (
-          <a
-            href={`/blog/${newerPost.id}`}
-            class="group flex-1 min-w-0 sm:text-right"
-          >
-            <span class="font-mono text-xs text-(--text-secondary)">
-              newer <span aria-hidden="true" class="icon-fwd">→</span>
-            </span>
-            <span class="mt-1 block text-sm text-(--text-primary) group-hover:text-(--mono-accent) transition-colors">
-              {newerPost.data.title}
-            </span>
-          </a>
-        ) : (
-          <span class="flex-1" aria-hidden="true" />
-        )}
-      </nav>
-    )}
-
     <NewsletterInline />
+
+    {
+      next.id !== post.id && (
+        <a class="next no-print" href={`/blog/${next.id}`}>
+          Next post
+          <b>{next.data.title}</b>
+        </a>
+      )
+    }
   </article>
 
-  <NewsletterModal /></Base>
+  <NewsletterModal />
+</Base>
+
+<script>
+  import "@/line/post";
+</script>
 
 <script>
   // Delegated so it keeps working after view-transition swaps.
@@ -202,7 +163,7 @@ const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encod
     }
 
     if (feedback) {
-      feedback.textContent = copied ? "copied" : "couldn't copy — grab the url bar";
+      feedback.textContent = copied ? "Copied" : "I couldn’t copy it. The address bar has it.";
       feedback.classList.remove("opacity-0");
     }
     if (copied) {
@@ -215,30 +176,6 @@ const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encod
       feedback?.classList.add("opacity-0");
     }, 2000);
   });
-</script>
-
-<script>
-  // Reading progress bar, scoped to blog post pages.
-  let ticking = false;
-  const updateProgress = () => {
-    ticking = false;
-    const bar = document.getElementById("reading-progress");
-    if (!bar) return;
-    const denominator = document.body.scrollHeight - window.innerHeight;
-    const progress = denominator > 0 ? Math.min(window.scrollY / denominator, 1) : 0;
-    bar.style.transform = `scaleX(${progress})`;
-  };
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(updateProgress);
-      }
-    },
-    { passive: true },
-  );
-  document.addEventListener("astro:page-load", updateProgress);
 </script>
 
 <script
@@ -264,75 +201,180 @@ const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encod
   document.addEventListener("astro:page-load", init);
 </script>
 
-<style is:global>
-  .prose-custom {
-    color: var(--text-primary);
-    font-size: 1rem;
-    line-height: 1.75;
+<style>
+  .post-bar {
+    position: fixed;
+    z-index: 3;
+    inset: 0 0 auto;
+    height: 62px;
+    display: flex;
+    align-items: center;
+    padding: 0 var(--gutter);
+    background: var(--bg);
   }
-  .prose-custom p {
-    margin: 1.25em 0;
-    color: var(--text-primary);
+  @media (min-width: 900px) {
+    .post-bar {
+      height: 82px;
+    }
   }
-  .prose-custom h1,
-  .prose-custom h2,
-  .prose-custom h3 {
-    margin-top: 2em;
-    margin-bottom: 0.5em;
-    color: var(--text-primary);
-    font-weight: 600;
-    line-height: 1.3;
+  /* The part of the bar that is still to be read. */
+  .post-bar::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 4px;
+    margin-top: -2px;
+    background: color-mix(in srgb, var(--ink) 28%, transparent);
+    opacity: var(--unwound, 0);
   }
-  .prose-custom h2 { font-size: 1.25rem; }
-  .prose-custom h3 { font-size: 1.05rem; }
-  .prose-custom a {
-    color: var(--mono-accent);
+  .post-bar a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 15px;
     text-decoration: underline;
     text-underline-offset: 4px;
   }
-  .prose-custom strong { color: var(--text-primary); font-weight: 600; }
-  .prose-custom ul,
-  .prose-custom ol {
-    margin: 1em 0;
-    padding-left: 1.4em;
+
+  article {
+    max-width: calc(680px + 2 * var(--gutter));
+    margin: auto;
+    padding: 0 var(--gutter);
   }
-  .prose-custom ul { list-style: disc; }
-  .prose-custom ol { list-style: decimal; }
-  .prose-custom li { margin: 0.4em 0; }
-  .prose-custom code {
-    font-family: var(--font-mono);
-    font-size: 0.875em;
-    background: var(--surface);
-    padding: 0.15em 0.4em;
-    border-radius: 4px;
+  h1 {
+    font: italic 400 clamp(36px, 4.6vw, 62px) / 1.03 var(--serif);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
   }
-  .prose-custom pre {
-    font-family: var(--font-mono);
-    background: var(--surface);
-    border: 1px solid var(--border);
+  .when {
+    margin-top: 18px;
+    font-size: 15px;
+    color: var(--soft);
+  }
+  .cover {
+    width: 100%;
+    height: auto;
+    margin-top: 32px;
     border-radius: 6px;
+  }
+  .next {
+    display: block;
+    margin-top: 56px;
+    padding: 22px 0 8px;
+    border-top: 1.5px solid var(--border);
+    font-size: 15px;
+  }
+  .next b {
+    display: block;
+    margin-top: 6px;
+    font: italic 400 clamp(26px, 2.8vw, 38px) / 1.1 var(--serif);
+    letter-spacing: -0.02em;
+  }
+  @media (hover: hover) {
+    .next:hover b {
+      color: var(--line);
+    }
+  }
+</style>
+
+<style is:global>
+  :root[data-room="post"] #line {
+    position: fixed;
+    z-index: 4;
+  }
+  :root[data-room="post"] #line .string {
+    display: none;
+  }
+  :root[data-room="post"] #line path {
+    stroke-width: calc(2.6px + 1.6px * var(--unwound, 0));
+  }
+  :root[data-room="post"] .tools {
+    position: fixed;
+    top: 9px;
+  }
+  /* Only the drawing is up here: the title starts right under the line. */
+  :root[data-room="post"] .stage {
+    min-height: 0;
+  }
+  :root[data-room="post"] .below {
+    padding-block: 26px 0;
+  }
+  @media (min-width: 900px) {
+    :root[data-room="post"] .tools {
+      top: 19px;
+    }
+  }
+  @media print {
+    :root[data-room="post"] .stage {
+      display: none;
+    }
+  }
+
+  .prose {
+    margin-top: 34px;
+    font: 400 clamp(18.5px, 1.5vw, 21px) / 1.6 var(--serif);
+    overflow-wrap: break-word;
+  }
+  .prose > * + * {
+    margin-top: 1.1em;
+  }
+  .prose :is(h2, h3) {
+    margin-top: 1.8em;
+    font: 600 clamp(21px, 1.8vw, 25px) / 1.25 var(--font-sans);
+    letter-spacing: -0.02em;
+  }
+  .prose h3 {
+    font-size: 19px;
+  }
+  .prose a {
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+  .prose strong {
+    font-weight: 600;
+  }
+  .prose :is(ul, ol) {
+    padding-left: 1.2em;
+  }
+  .prose ul {
+    list-style: disc;
+  }
+  .prose ol {
+    list-style: decimal;
+  }
+  .prose li + li {
+    margin-top: 0.4em;
+  }
+  .prose code {
+    padding: 0.12em 0.36em;
+    border-radius: 4px;
+    background: var(--surface);
+    font: 0.84em var(--font-mono);
+  }
+  .prose pre {
     padding: 1rem;
+    border-radius: 6px;
     overflow-x: auto;
-    margin: 1.5em 0;
-    font-size: 0.875em;
+    font: 0.84em / 1.6 var(--font-mono);
   }
-  .prose-custom pre code {
-    background: transparent;
+  .prose pre code {
     padding: 0;
-    border-radius: 0;
+    background: none;
+    font-size: 1em;
   }
-  .prose-custom blockquote {
-    border-left: 2px solid var(--border);
-    padding-left: 1em;
-    color: var(--text-secondary);
+  .prose blockquote {
+    padding-left: 1.1em;
+    border-left: 2px solid var(--line);
     font-style: italic;
   }
-  .prose-custom hr {
+  .prose hr {
     border: 0;
     border-top: 1px solid var(--border);
-    margin: 2em 0;
+    margin: 2.2em 0;
   }
-  .prose-custom img {
+  .prose img {
     max-width: 100%;
     height: auto;
   }

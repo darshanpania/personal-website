@@ -1,171 +1,164 @@
 ---
 import Base from "@/layouts/Base.astro";
-import { getCollection } from "astro:content";
+import { latestWriting, type Entry } from "@/lib/writing";
 
-interface Entry {
-  id: string;
-  title: string;
-  date: Date;
-  category: "tech" | "fiction" | "non-fiction";
-  href: string;
-  external: boolean;
-}
-
-const externals = await getCollection("blog");
-const locals = await getCollection("posts", ({ data }) => !data.draft);
-
-const entries: Entry[] = [
-  ...externals.map((p) => ({
-    id: p.id,
-    title: p.data.title,
-    date: p.data.date,
-    category: p.data.category,
-    href: p.data.url,
-    external: true,
-  })),
-  ...locals.map((p) => ({
-    id: p.id,
-    title: p.data.title,
-    date: p.data.date,
-    category: p.data.category,
-    href: `/blog/${p.id}`,
-    external: false,
-  })),
-].sort((a, b) => b.date.getTime() - a.date.getTime());
-
-const grouped: Record<string, Entry[]> = {};
+const entries = await latestWriting();
+const byYear = new Map<number, Entry[]>();
 for (const e of entries) {
-  const year = e.date.getUTCFullYear().toString();
-  (grouped[year] ??= []).push(e);
+  const year = e.date.getUTCFullYear();
+  byYear.set(year, [...(byYear.get(year) ?? []), e]);
 }
-const years = Object.keys(grouped).sort((a, b) => Number(b) - Number(a));
 
-const categories = ["all", "tech", "fiction", "non-fiction"] as const;
+const month = (d: Date) => d.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+const filters = [
+  ["all", "All"],
+  ["tech", "Tech"],
+  ["fiction", "Fiction"],
+  ["non-fiction", "Non-fiction"],
+];
 ---
 
-<Base title="writing — Darshan Pania" description="Essays on engineering leadership, mobile SDKs, and side projects.">
-  <h1 class="font-mono text-xl md:text-[1.5625rem] font-medium text-(--text-primary)">
-    writing
-  </h1>
+<Base
+  room="writing"
+  line={entries[0].drawing}
+  title="Writing — Darshan Pania"
+  description="Essays on engineering leadership, mobile SDKs, and side projects."
+  ogImage="/og/writing.png"
+  ogImageAlt="The word Writing on deep green, with a ferris wheel drawn in one line."
+>
+  <h1 slot="above" class="serif">Writing</h1>
 
-  <div
-    id="category-pills"
-    class="mt-6 flex flex-wrap gap-2 font-mono text-sm"
-    data-active="all"
-  >
+  <div slot="below" class="list">
+    <div class="filters" role="group" aria-label="Show">
+      {
+        filters.map(([value, label], i) => (
+          <button type="button" data-filter={value} aria-pressed={String(i === 0)}>
+            {label}
+          </button>
+        ))
+      }
+    </div>
     {
-      categories.map((c) => (
-        <button
-          type="button"
-          data-category={c}
-          aria-pressed={c === "all" ? "true" : "false"}
-          class="pill px-3 py-1 rounded-full border border-(--border) text-(--text-secondary) transition-[color,background-color,border-color,transform] duration-150 hover:text-(--text-primary) active:scale-95 motion-reduce:transform-none"
-        >
-          {c}
-        </button>
-      ))
-    }
-  </div>
-
-  <p
-    id="filter-empty"
-    class="hidden mt-10 font-mono text-sm text-(--text-secondary)"
-  >
-    nothing here yet — still drafting<span class="cursor-blink"></span>
-  </p>
-
-  <div class="mt-10 space-y-10">
-    {
-      years.map((year) => (
-        <section data-year={year}>
-          <h2 class="font-mono text-sm text-(--text-secondary) mb-2">
-            {year}
-          </h2>
-          <ul class="border-t border-(--border)">
-            {
-              grouped[year].map((e) => (
-                <li
-                  data-category={e.category}
-                  class="post-row border-b border-(--border)"
+      [...byYear].map(([year, group]) => (
+        <section data-year>
+          <h2>{year}</h2>
+          <ul>
+            {group.map((e) => (
+              <li data-category={e.category}>
+                <a
+                  class:list={["row", { current: e === entries[0] }]}
+                  data-draw={e.drawing}
+                  href={e.href}
+                  target={e.external ? "_blank" : undefined}
+                  rel={e.external ? "noopener noreferrer" : undefined}
                 >
-                  <a
-                    href={e.href}
-                    target={e.external ? "_blank" : undefined}
-                    rel={e.external ? "noopener noreferrer" : undefined}
-                    class="group flex items-baseline justify-between gap-4 py-3"
-                  >
-                    <span class="inline-block text-(--text-primary) group-hover:text-(--mono-accent) transition-[color,transform] duration-150 group-hover:translate-x-1 motion-reduce:transform-none">
-                      {e.title}
-                      {e.external && (
-                        <span
-                          aria-hidden="true"
-                          class="ml-1 font-mono text-xs text-(--text-secondary) group-hover:text-(--mono-accent) transition-colors icon-ext"
-                        >
-                          ↗
-                        </span>
-                      )}
-                    </span>
-                    <span class="font-mono text-xs text-(--text-secondary) shrink-0">
-                      {e.date.toLocaleString("en-US", { month: "short", timeZone: "UTC" })}{" "}
-                      {e.date.getUTCFullYear()}
-                    </span>
-                  </a>
-                </li>
-              ))
-            }
+                  <span class="title">{e.title}</span>
+                  <span class="meta">
+                    {e.platform && <span class="link">On {e.platform}</span>}
+                    <time datetime={e.date.toISOString().slice(0, 10)}>{month(e.date)}</time>
+                  </span>
+                </a>
+              </li>
+            ))}
           </ul>
         </section>
       ))
     }
   </div>
-
-  <script>
-    const init = () => {
-      const container = document.getElementById("category-pills");
-      if (!container) return; // not on this page
-      const pills = container.querySelectorAll<HTMLButtonElement>(".pill");
-      const rows = document.querySelectorAll<HTMLLIElement>(".post-row");
-      const years = document.querySelectorAll<HTMLElement>("[data-year]");
-      const empty = document.getElementById("filter-empty");
-
-      const setActive = (cat: string, animate: boolean) => {
-        pills.forEach((p) => {
-          const active = p.dataset.category === cat;
-          p.classList.toggle("bg-(--text-primary)", active);
-          p.classList.toggle("text-(--bg)", active);
-          p.classList.toggle("border-(--text-primary)", active);
-          p.classList.toggle("text-(--text-secondary)", !active);
-          p.setAttribute("aria-pressed", String(active));
-        });
-
-        let visibleIndex = 0;
-        rows.forEach((r) => {
-          const match = cat === "all" || r.dataset.category === cat;
-          r.classList.toggle("hidden", !match);
-          r.classList.remove("row-reveal");
-          if (match && animate) {
-            r.style.animationDelay = `${Math.min(visibleIndex * 30, 240)}ms`;
-            r.classList.add("row-reveal");
-            visibleIndex++;
-          }
-        });
-
-        let anyVisible = false;
-        years.forEach((sec) => {
-          const visible = sec.querySelectorAll(".post-row:not(.hidden)").length > 0;
-          sec.classList.toggle("hidden", !visible);
-          anyVisible ||= visible;
-        });
-
-        empty?.classList.toggle("hidden", anyVisible);
-        container.dataset.active = cat;
-      };
-
-      pills.forEach((p) =>
-        p.addEventListener("click", () => setActive(p.dataset.category!, true)),
-      );
-      setActive("all", false);
-    };
-    document.addEventListener("astro:page-load", init);
-  </script>
 </Base>
+
+<script>
+  import "@/line/writing";
+</script>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 22px;
+    margin: -8px 0 10px;
+  }
+  .filters button {
+    min-height: 44px;
+    font-size: 15px;
+    color: var(--soft);
+    text-underline-offset: 6px;
+  }
+  .filters [aria-pressed="true"] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 1.5px;
+  }
+  section {
+    display: grid;
+    gap: 0 40px;
+    padding: 10px 0;
+  }
+  section + section {
+    border-top: 1px solid var(--border);
+  }
+  h2 {
+    padding: 10px 0 2px;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    color: var(--soft);
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 18px;
+    min-height: 44px;
+    padding: 7px 0;
+    color: var(--soft);
+    transition: color 200ms;
+  }
+  .title {
+    font: 400 clamp(20px, 1.9vw, 25px) / 1.25 var(--serif);
+    letter-spacing: -0.01em;
+  }
+  .meta {
+    flex: none;
+    display: flex;
+    gap: 18px;
+    font-size: 14px;
+  }
+  time {
+    min-width: 2.2em;
+    text-align: right;
+  }
+  .row:is(.current, :focus-visible) {
+    color: var(--ink);
+  }
+  @media (hover: hover) {
+    .row:hover {
+      color: var(--ink);
+    }
+  }
+  @media (max-width: 599px) {
+    .meta {
+      flex-direction: column-reverse;
+      align-items: flex-end;
+      gap: 0;
+      font-size: 13.5px;
+    }
+    .meta .link {
+      text-decoration: none;
+    }
+  }
+  @media (min-width: 900px) {
+    section {
+      grid-template-columns: 90px 1fr;
+      max-width: 1180px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .title {
+      transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .current .title {
+      transform: translateX(10px);
+    }
+  }
+</style>

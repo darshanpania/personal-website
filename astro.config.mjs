@@ -3,6 +3,7 @@ import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import vercel from "@astrojs/vercel";
+import { rehypePostImages } from "./src/lib/post-images.ts";
 
 export default defineConfig({
   site: "https://darshanpania.me",
@@ -17,6 +18,7 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   markdown: {
+    rehypePlugins: [rehypePostImages],
     shikiConfig: {
       theme: "github-dark-dimmed",
       wrap: true,
