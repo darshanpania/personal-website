@@ -1,6 +1,7 @@
 // The list of all writing. Where there is room and a pointer, every title draws
 // its own picture. On a phone the list is long and the picture is soon out of
 // sight, so there the line draws one picture for each kind of writing.
+import { track } from "@/lib/track";
 import { previews } from "./previews";
 import { onRoom } from "./stage";
 
@@ -21,6 +22,7 @@ onRoom("writing", (stage) => {
         for (const t of tabs) t.setAttribute("aria-pressed", String(t === tab));
         for (const row of rows) row.hidden = wanted !== "all" && row.dataset.category !== wanted;
         show(tab.dataset.picture);
+        track("writing_filtered", { category: wanted });
         for (const year of years) year.hidden = !year.querySelector("[data-category]:not([hidden])");
       },
       { signal },

@@ -21,6 +21,9 @@ export const byCategory: Record<Entry["category"], Drawing> = {
   "non-fiction": "glasses",
 };
 
+/** What PostHog gets to know about a story that somebody opens. */
+export const storyProps = ({ title, category, platform }: Entry) => ({ title, category, platform: platform ?? "this site" });
+
 /** Everything I have written, here and elsewhere, newest first. */
 export async function latestWriting(): Promise<Entry[]> {
   const elsewhere = await getCollection("blog");

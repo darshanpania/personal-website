@@ -1,6 +1,6 @@
 ---
 import Base from "@/layouts/Base.astro";
-import { byCategory, latestWriting, type Entry } from "@/lib/writing";
+import { byCategory, latestWriting, storyProps, type Entry } from "@/lib/writing";
 
 const entries = await latestWriting();
 const byYear = new Map<number, Entry[]>();
@@ -48,6 +48,8 @@ const filters = [
                 <a
                   class="row"
                   data-draw={e.drawing}
+                  data-track="story_opened"
+                  data-track-props={JSON.stringify(storyProps(e))}
                   href={e.href}
                   target={e.external ? "_blank" : undefined}
                   rel={e.external ? "noopener noreferrer" : undefined}

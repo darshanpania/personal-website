@@ -3,7 +3,7 @@
 // to draw: `data-line` on the page's stage names a drawing, and a page with its
 // own behaviour adds it with onRoom().
 import { isDark, setDark } from "@/lib/theme";
-import { track } from "@/lib/track";
+import { track, trackLinks } from "@/lib/track";
 import { flat, Line, picture, type Shape } from "./line";
 import { isDrawing } from "./shapes";
 import { StringSound } from "./sound";
@@ -168,6 +168,8 @@ document.addEventListener("click", (e) => {
     if (on) visit?.stage.pluck(innerWidth * 0.4, 60);
   }
 });
+
+trackLinks();
 
 /* ---- pulling the line ---- */
 
