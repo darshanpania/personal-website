@@ -217,20 +217,20 @@ function gears(t = 0): Point[] {
     return [...points, points[0]];
   };
   const big = gear(112, -110, 78, 12, DOWN + turn);
-  const small = gear(232, -196, 46, 8, DOWN + 0.2 - turn * 1.5);
+  const small = gear(234, -197, 46, 8, DOWN - 0.13 - turn * 1.5);
   return [
     [big[0][0], 0],
     ...big,
     ...arc(112, -110, 30, 30, DOWN, DOWN + TAU, 40),
     big[0],
     // Back along the rim to where the gears touch, then across.
-    ...reversed(big.slice(28, 48)),
-    ...small.slice(4),
-    ...small.slice(1, 5),
-    ...reversed(small.slice(0, 4)),
-    ...arc(232, -196, 16, 16, DOWN, DOWN + TAU, 26),
+    ...reversed(big.slice(30, 48)),
+    ...small.slice(6),
+    ...small.slice(1, 7),
+    ...reversed(small.slice(0, 6)),
+    ...arc(234, -197, 16, 16, DOWN, DOWN + TAU, 26),
     small[0],
-    [230, 0],
+    [small[0][0], 0],
   ];
 }
 

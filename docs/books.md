@@ -89,8 +89,8 @@ into the page at the bottom.
 ## Link preview
 
 `public/og/books.jpg` (1200 x 630) and `public/og/books.mp4` are the image and
-the short video that a link to `/books` shows. They are pictures of the real
-page, taken with a headless browser at `/books/?shelf=3d&quality=high`. Make
+the short video that a link to `/books` shows. The bookcase in them is the real
+one, taken with a headless browser at `/books/?shelf=3d&quality=high`. Make
 them again when the shelf changes a lot. The video is extra: most apps show
 only the image.
 
