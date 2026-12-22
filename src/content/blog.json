@@ -6,7 +6,8 @@
     "category": "fiction",
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/the-liberation-project-part-ii-open",
-    "description": "Raj Mehta uses his inherited wealth to build free AI agents for people trapped in a token-based economy, partnering with an activist to challenge the rigged system his uncle designed."
+    "description": "Raj Mehta uses his inherited wealth to build free AI agents for people trapped in a token-based economy, partnering with an activist to challenge the rigged system his uncle designed.",
+    "drawing": "cage"
   },
   {
     "id": "the-liberation-project-part-1-the-token-heir",
@@ -15,7 +16,8 @@
     "category": "fiction",
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/the-liberation-project-part-1-the",
-    "description": "A struggling man inherits a fortune in tokens — a currency that monetizes every human action. Months of excess later, he confronts the reality that his uncle designed the system keeping millions in poverty."
+    "description": "A struggling man inherits a fortune in tokens — a currency that monetizes every human action. Months of excess later, he confronts the reality that his uncle designed the system keeping millions in poverty.",
+    "drawing": "cage"
   },
   {
     "id": "recipes-authentic-lebanese-hummus",
@@ -25,7 +27,7 @@
     "platform": "ThinkDeli",
     "url": "https://thinkdeli.com/post/recipes-i-make-authentic-lebanese-hummus-1213",
     "description": "A recipe for authentic Lebanese hummus.",
-    "drawing": "cup"
+    "drawing": "bowl"
   },
   {
     "id": "turkey-itinerary-december-2023",
@@ -34,7 +36,8 @@
     "category": "non-fiction",
     "platform": "ThinkDeli",
     "url": "https://thinkdeli.com/post/turkey-itinerary---december-202324-802",
-    "description": "A detailed itinerary for a 10-day trip to Turkey in December 2023."
+    "description": "A detailed itinerary for a 10-day trip to Turkey in December 2023.",
+    "drawing": "balloon"
   },
   {
     "id": "zephyrs-odyssey-the-rescue",
@@ -43,7 +46,8 @@
     "category": "fiction",
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/zephyrs-odyssey-the-rescue",
-    "description": "Part II of the Zephyr's Odyssey series — the mission continues."
+    "description": "Part II of the Zephyr's Odyssey series — the mission continues.",
+    "drawing": "rocket"
   },
   {
     "id": "zephyrs-odyssey-stellar-wave",
@@ -52,7 +56,8 @@
     "category": "fiction",
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/zephyrs-odyssey-stellar-wave",
-    "description": "Part I of the Zephyr's Odyssey series — a new adventure begins."
+    "description": "Part I of the Zephyr's Odyssey series — a new adventure begins.",
+    "drawing": "rocket"
   },
   {
     "id": "two-weeks-off",
@@ -62,7 +67,7 @@
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/two-weeks-off",
     "description": "A story about taking a break and what unfolds.",
-    "drawing": "balloon"
+    "drawing": "palm"
   },
   {
     "id": "space-oddity",
@@ -71,7 +76,8 @@
     "category": "fiction",
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/space-oddity",
-    "description": "A tale of cosmic exploration and discovery."
+    "description": "A tale of cosmic exploration and discovery.",
+    "drawing": "astronaut"
   },
   {
     "id": "the-library-v",
@@ -81,7 +87,7 @@
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/the-library-v",
     "description": "Part V of The Library series — the conclusion.",
-    "drawing": "bulb"
+    "drawing": "book"
   },
   {
     "id": "the-library-iv",
@@ -91,7 +97,7 @@
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/the-library-iv",
     "description": "Part IV of The Library series — the plot thickens.",
-    "drawing": "bulb"
+    "drawing": "book"
   },
   {
     "id": "the-library-iii",
@@ -101,7 +107,7 @@
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/the-library-iii",
     "description": "Part III of The Library series — deeper into the mystery.",
-    "drawing": "bulb"
+    "drawing": "book"
   },
   {
     "id": "the-library-ii",
@@ -111,7 +117,7 @@
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/the-library-ii",
     "description": "Part II of The Library series — the story continues.",
-    "drawing": "bulb"
+    "drawing": "book"
   },
   {
     "id": "the-library",
@@ -121,7 +127,7 @@
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/the-library",
     "description": "Part I of The Library series — a journey begins.",
-    "drawing": "bulb"
+    "drawing": "book"
   },
   {
     "id": "twenty-twenty-one",
@@ -131,7 +137,7 @@
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/twenty-twenty-one",
     "description": "A reflective piece on the turning of a new year.",
-    "drawing": "torch"
+    "drawing": "year"
   },
   {
     "id": "the-year-that-wasnt",
@@ -141,7 +147,7 @@
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/the-year-that-wasnt",
     "description": "Two short stories on What If?",
-    "drawing": "torch"
+    "drawing": "hourglass"
   },
   {
     "id": "december-20th-2020",
@@ -151,7 +157,7 @@
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/december-20th-2020",
     "description": "Two short stories.",
-    "drawing": "torch"
+    "drawing": "calendar"
   },
   {
     "id": "the-anger-bar-v",
@@ -161,7 +167,7 @@
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/the-anger-bar-v",
     "description": "A story on man's victory over his anger. Part 5 of 5.",
-    "drawing": "cup"
+    "drawing": "mug"
   },
   {
     "id": "the-anger-bar-iv",
@@ -171,7 +177,7 @@
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/the-anger-bar-iv",
     "description": "A story on man's victory over his anger. Part 4 of 5.",
-    "drawing": "cup"
+    "drawing": "mug"
   },
   {
     "id": "the-anger-bar-iii",
@@ -181,7 +187,7 @@
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/the-anger-bar-iii",
     "description": "A story on man's victory over his anger. Part 3 of 5.",
-    "drawing": "cup"
+    "drawing": "mug"
   },
   {
     "id": "the-anger-bar-ii",
@@ -191,7 +197,7 @@
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/the-anger-bar-ii",
     "description": "A story on man's victory over his anger. Part 2 of 5.",
-    "drawing": "cup"
+    "drawing": "mug"
   },
   {
     "id": "the-anger-bar",
@@ -201,7 +207,7 @@
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/the-anger-bar",
     "description": "A story on man's victory over his anger. Part 1 of 5.",
-    "drawing": "cup"
+    "drawing": "mug"
   },
   {
     "id": "retrouvaille",
@@ -211,7 +217,7 @@
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/retrouvaille",
     "description": "A short story about long distance love.",
-    "drawing": "wave"
+    "drawing": "hearts"
   },
   {
     "id": "wonderwall",
@@ -221,7 +227,7 @@
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/wonderwall",
     "description": "A short story about a man's journey to find his lost love.",
-    "drawing": "sound"
+    "drawing": "guitar"
   },
   {
     "id": "the-nomadic-soul",
@@ -231,7 +237,7 @@
     "platform": "Substack",
     "url": "https://lostmeanderingthoughts.substack.com/p/the-nomadic-soul",
     "description": "A short story about a nomad's journey.",
-    "drawing": "wave"
+    "drawing": "tent"
   },
   {
     "id": "creating-push-notifications-android-o-part-2",
@@ -260,7 +266,8 @@
     "category": "tech",
     "platform": "CleverTap Tech Blog",
     "url": "https://tech.clevertap.com/understanding-permissions-in-the-android-world/",
-    "description": "A guide to understanding permissions in the Android world."
+    "description": "A guide to understanding permissions in the Android world.",
+    "drawing": "padlock"
   },
   {
     "id": "custom-layouts-push-notification",
@@ -270,6 +277,6 @@
     "platform": "Medium",
     "url": "https://medium.com/android-news/custom-layouts-for-your-push-notification-d8219d9962e",
     "description": "A deep dive into building custom layouts for push notifications.",
-    "drawing": "bell"
+    "drawing": "phone"
   }
 ]

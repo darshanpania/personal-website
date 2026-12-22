@@ -94,7 +94,9 @@ onRoom("resume", (stage) => {
     job.classList.add("here");
     job.tabIndex = -1;
     job.focus({ preventScroll: true });
-    job.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+    // The first job sits right under the introduction, so there the text starts from its top.
+    const from = job.matches("h2:first-of-type + article") ? job.parentElement! : job;
+    from.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
   };
 
   stage.show(climb);

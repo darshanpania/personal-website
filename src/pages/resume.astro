@@ -279,7 +279,8 @@ const today = steps[steps.length - 1];
     padding: 20px 0;
     border-top: 1.5px solid var(--border);
     outline: none;
-    scroll-margin-top: 16px;
+    /* Room above the job, so it doesn't stick to the edge of the screen. */
+    scroll-margin-top: clamp(24px, 9vh, 88px);
   }
   h2 + article {
     border-top: 0;

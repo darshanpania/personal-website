@@ -2,7 +2,10 @@
 // wide, with the ground at y = 0 and up being negative. A picture is a single
 // stroke: it leaves the ground near the left and comes back to it on the right,
 // so the line can flow into it and out again without being lifted.
-export type Point = [number, number];
+import { arc, curve, DOWN, reversed, TAU, type Point } from "./pen";
+import * as stories from "./stories";
+
+export type { Point };
 export const NAMES = [
   "cup",
   "sound",
@@ -18,11 +21,26 @@ export const NAMES = [
   "bell",
   "plane",
   "tangle",
+  // For the writing: one for each kind, and one for each title or series.
+  "quill",
+  "glasses",
+  "cage",
+  "bowl",
+  "rocket",
+  "astronaut",
+  "palm",
+  "book",
+  "year",
+  "hourglass",
+  "calendar",
+  "mug",
+  "hearts",
+  "guitar",
+  "tent",
+  "padlock",
+  "phone",
 ] as const;
 export type Drawing = (typeof NAMES)[number];
-
-const TAU = Math.PI * 2;
-const DOWN = Math.PI / 2;
 
 /** Seconds a drawing moves for once it is there. At 0 and at LIFE it is at rest. */
 export const LIFE = 6;
@@ -30,28 +48,6 @@ export const LIFE = 6;
 const swell = (t: number) => Math.sin((Math.PI * Math.min(t, LIFE)) / LIFE) ** 2;
 /** 0 to 1 over a drawing's life, slow at both ends. */
 const glide = (t: number) => (1 - Math.cos((Math.PI * Math.min(t, LIFE)) / LIFE)) / 2;
-
-/** Points along an ellipse from angle a to angle b, tilted by `tilt`. */
-function arc(cx: number, cy: number, rx: number, ry: number, a: number, b: number, n = 60, tilt = 0): Point[] {
-  return Array.from({ length: n + 1 }, (_, i) => {
-    const t = a + ((b - a) * i) / n;
-    const x = rx * Math.cos(t);
-    const y = ry * Math.sin(t);
-    return [cx + x * Math.cos(tilt) - y * Math.sin(tilt), cy + x * Math.sin(tilt) + y * Math.cos(tilt)];
-  });
-}
-
-/** Points along a cubic Bezier curve. */
-function curve(p: Point, q: Point, r: Point, s: Point, n = 30): Point[] {
-  return Array.from({ length: n + 1 }, (_, i) => {
-    const t = i / n;
-    const u = 1 - t;
-    const at = (k: 0 | 1) => u ** 3 * p[k] + 3 * u * u * t * q[k] + 3 * u * t * t * r[k] + t ** 3 * s[k];
-    return [at(0), at(1)];
-  });
-}
-
-const reversed = (points: Point[]) => points.slice().reverse();
 
 function cup(t = 0): Point[] {
   const steam = (x: number): Point[] => {
@@ -310,10 +306,11 @@ export const drawings: Record<Drawing, (t?: number) => Point[]> = {
   bell,
   plane,
   tangle,
+  ...stories,
 };
 
 /** The drawings that do something with it. */
-export const LIVING: ReadonlySet<Drawing> = new Set(["cup", "sound", "wheel", "torch", "gears", "bell"] as const);
+export const LIVING: ReadonlySet<Drawing> = new Set(["cup", "sound", "wheel", "torch", "gears", "bell", "mug", "rocket", "palm"] as const);
 
 export const isDrawing = (name: string | undefined): name is Drawing => !!name && Object.hasOwn(drawings, name);
 

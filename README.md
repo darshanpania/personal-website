@@ -1,6 +1,6 @@
 # darshanpania.me
 
-A personal site for [Darshan Pania](https://darshanpania.me), drawn with one line. The line is flat under the name on Home and turns into something else in every room: a ferris wheel over the writing, a career that climbs, a paper plane, the boards of a bookshelf. It is one SVG path that stays on the page while the rest changes.
+A personal site for [Darshan Pania](https://darshanpania.me), drawn with one line. The line is flat under the name on Home and turns into something else in every room: a pen over the writing, a career that climbs, a paper plane, the boards of a bookshelf. It is one SVG path that stays on the page while the rest changes.
 
 ## Tech stack
 
@@ -40,12 +40,12 @@ src/
 
 ### The line
 
-- `src/line/shapes.ts` holds the drawings. Each one is a list of points, 300 px wide, that starts and ends on the ground (y = 0).
+- `src/line/shapes.ts` holds the drawings, and `src/line/stories.ts` the ones for the writing. Each one is a list of points, 300 px wide, that starts and ends on the ground (y = 0).
 - `src/line/line.ts` moves 900 points from one shape to the next and runs the plucked-string wave on top. It asks for frames only while something moves.
 - `src/line/stage.ts` runs for the whole visit. It keeps the line across page changes, handles pulling, sound and dark mode, and opens the next page as a circle from the tap.
 - `src/line/<page>.ts` holds what is special about a page. Each registers with `onRoom("<room>", …)` and gets an `AbortSignal` that ends when the visitor leaves.
 
-To add a drawing, write it in `shapes.ts` and add its name to `NAMES`. Posts, links and projects can then use it as `drawing`. Visitors who ask for reduced motion get the finished drawings without the movement.
+To add a drawing, write it in `stories.ts` and add its name to `NAMES` in `shapes.ts`. Posts, links and projects can then use it as `drawing`. Visitors who ask for reduced motion get the finished drawings without the movement.
 
 ## Writing a new post
 
@@ -68,7 +68,7 @@ Add an entry to `src/content/blog.json`:
 }
 ```
 
-`category` must be exactly `tech`, `fiction`, or `non-fiction`. The entry shows up on `/blog`, sorted by date, with "On Substack" beside it. `drawing` is what the line draws for it, one of the names in `src/line/shapes.ts`; without it the line picks one for the category.
+`category` must be exactly `tech`, `fiction`, or `non-fiction`. The entry shows up on `/blog`, sorted by date, with "On Substack" beside it. `drawing` is what the line draws for it, one of the names in `src/line/shapes.ts`; without it the line draws the one for the category. Parts of one story share a drawing; every other title has its own (`tests/line/writing.test.ts` checks this).
 
 ### Posting locally on darshanpania.me
 

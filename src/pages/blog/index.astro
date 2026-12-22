@@ -1,6 +1,6 @@
 ---
 import Base from "@/layouts/Base.astro";
-import { latestWriting, type Entry } from "@/lib/writing";
+import { byCategory, latestWriting, type Entry } from "@/lib/writing";
 
 const entries = await latestWriting();
 const byYear = new Map<number, Entry[]>();
@@ -11,28 +11,28 @@ for (const e of entries) {
 
 const month = (d: Date) => d.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
 const filters = [
-  ["all", "All"],
-  ["tech", "Tech"],
-  ["fiction", "Fiction"],
-  ["non-fiction", "Non-fiction"],
+  ["all", "All", "quill"],
+  ["tech", "Tech", byCategory.tech],
+  ["fiction", "Fiction", byCategory.fiction],
+  ["non-fiction", "Non-fiction", byCategory["non-fiction"]],
 ];
 ---
 
 <Base
   room="writing"
-  line={entries[0].drawing}
+  line="quill"
   title="Writing — Darshan Pania"
   description="Essays on engineering leadership, mobile SDKs, and side projects."
   ogImage="/og/writing.png"
-  ogImageAlt="The word Writing on deep green, with a ferris wheel drawn in one line."
+  ogImageAlt="The word Writing on deep green, with a pen drawn in one line."
 >
   <h1 slot="above" class="serif">Writing</h1>
 
   <div slot="below" class="list">
     <div class="filters" role="group" aria-label="Show">
       {
-        filters.map(([value, label], i) => (
-          <button type="button" data-filter={value} aria-pressed={String(i === 0)}>
+        filters.map(([value, label, drawing], i) => (
+          <button type="button" data-filter={value} data-picture={drawing} aria-pressed={String(i === 0)}>
             {label}
           </button>
         ))
@@ -46,7 +46,7 @@ const filters = [
             {group.map((e) => (
               <li data-category={e.category}>
                 <a
-                  class:list={["row", { current: e === entries[0] }]}
+                  class="row"
                   data-draw={e.drawing}
                   href={e.href}
                   target={e.external ? "_blank" : undefined}
@@ -133,6 +133,12 @@ const filters = [
   }
   @media (hover: hover) {
     .row:hover {
+      color: var(--ink);
+    }
+  }
+  /* Where titles don't draw, none of them stands out. */
+  @media (hover: none), (max-width: 699px) {
+    .title {
       color: var(--ink);
     }
   }
