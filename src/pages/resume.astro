@@ -5,6 +5,7 @@ const PATENT_URL =
   "https://patents.google.com/patent/US12470637B2/en?oq=US12470637B2";
 
 interface ExperienceEntry {
+  id: string;
   role: string;
   company: string;
   dates: string;
@@ -13,29 +14,33 @@ interface ExperienceEntry {
 
 const experience: ExperienceEntry[] = [
   {
+    id: "clevertap",
     role: "Senior Director, Engineering",
     company: "CleverTap",
-    dates: "Jun 2017 — present",
-    descriptionHtml: `Promoted from first Android developer to Senior Director over 9 years. Currently leading the SDK team (Android and iOS, 7 engineers) and the Online Channels team (8 engineers across Frontend, Backend, and QA) in Mumbai and Sofia. In 2025, drove AI-tooling adoption across a 120+ engineer org, rolling out Claude Code, Cursor, and Windsurf with an evaluation framework and budget policy. Contributed to Vision (internal AI code review) and Alfred (a RAG AskBot built on FastAPI, Pinecone, and Cohere reranking). Co-inventor on the <a href="${PATENT_URL}" target="_blank" rel="noopener noreferrer" class="text-(--mono-accent) hover:underline underline-offset-4">RenderMax push notification patent (US12470637B2)</a>. Earlier, grew the SDK team from 1 to 15, shipped 10 mobile, 2 web, and 3 partner SDKs, drove the Leanplum acquisition integration in 2022, and led the 2021 Android SDK architectural refactor.`,
+    dates: "Jun 2017 to present",
+    descriptionHtml: `Promoted from first Android developer to Senior Director over 9 years. Currently leading the SDK team (Android and iOS, 7 engineers) and the Online Channels team (8 engineers across Frontend, Backend, and QA) in Mumbai and Sofia. In 2025, drove AI-tooling adoption across a 120+ engineer org, rolling out Claude Code, Cursor, and Windsurf with an evaluation framework and budget policy. Contributed to Vision (internal AI code review) and Alfred (a RAG AskBot built on FastAPI, Pinecone, and Cohere reranking). Co-inventor on the <a href="${PATENT_URL}" target="_blank" rel="noopener noreferrer" class="link">RenderMax push notification patent (US12470637B2)</a>. Earlier, grew the SDK team from 1 to 15, shipped 10 mobile, 2 web, and 3 partner SDKs, drove the Leanplum acquisition integration in 2022, and led the 2021 Android SDK architectural refactor.`,
   },
   {
+    id: "dawaibox",
     role: "Lead Android Engineer",
     company: "DawaiBox",
-    dates: "Nov 2016 — Jun 2017",
+    dates: "Nov 2016 to Jun 2017",
     descriptionHtml:
       "Sole mobile engineer at a healthcare startup. Rewrote both the Doctor and Patient Android apps from scratch on native primitives (Camera, Fragments, Services, ViewPager). Established coding standards and review processes that the team adopted as it grew post-funding.",
   },
   {
+    id: "grabstr",
     role: "Product Lead",
     company: "Grabstr",
-    dates: "Jul 2015 — Oct 2016",
+    dates: "Jul 2015 to Oct 2016",
     descriptionHtml:
       "Owned the Android product end-to-end from zero to Play Store launch, combining product, hands-on development, and team leadership. Managed a team of 5 across UI/UX, core logic, and backend integration. Ran Facebook and Instagram PPC campaigns at under $1 cost-per-install.",
   },
   {
+    id: "accenture",
     role: "Senior Software Engineer",
     company: "Accenture",
-    dates: "Sep 2012 — Jul 2015",
+    dates: "Sep 2012 to Jul 2015",
     descriptionHtml:
       "Enterprise services for the AT&amp;T account. Led the Unix-to-Linux migration of deployment scripts across regional environments with zero-downtime cutover. Automated deployment and monitoring with shell scripting and cron. Built custom parsers for the COBOL-to-Java data migration.",
   },
@@ -45,7 +50,7 @@ const education = [
   {
     degree: "B.E. Information Technology",
     institution: "Thadomal Shahani Engineering College, Mumbai University",
-    dates: "2008 — 2012",
+    dates: "2008 to 2012",
   },
 ];
 
@@ -110,158 +115,251 @@ const speaking: SpeakingEntry[] = [
     year: "2019",
   },
 ];
+
+/** The climb, as fractions of a year. `to` is the job it leads to in the text. */
+const steps = [
+  { year: 2012.7, to: "accenture", title: "Senior Software Engineer, Accenture", text: "2012 to 2015. Moved AT&T deployment scripts from Unix to Linux with no downtime." },
+  { year: 2015.5, to: "grabstr", title: "Product Lead, Grabstr", text: "2015 to 2016. Took the Android app from zero to the Play Store with a team of five." },
+  { year: 2016.83, to: "dawaibox", title: "Lead Android Engineer, DawaiBox", text: "2016 to 2017. Rewrote the doctor and patient apps from scratch." },
+  { year: 2017.45, to: "clevertap", title: "First Android developer, CleverTap", text: "June 2017. The SDK team went on to grow from 1 to 15." },
+  { year: 2021.5, to: "clevertap", title: "Rebuilt the Android SDK", text: "2021. Led the architectural refactor." },
+  { year: 2022.5, to: "clevertap", title: "Led the Leanplum integration", text: "2022. Won the Above & Beyond Award for it." },
+  { year: 2025.5, to: "clevertap", title: "AI tooling for 120+ engineers", text: "2025. Rolled out Claude Code, Cursor and Windsurf." },
+  { year: 2026.95, to: "clevertap", title: "Senior Director, Engineering", text: "Today. Two teams, 15 engineers, Mumbai and Sofia." },
+];
+const today = steps[steps.length - 1];
 ---
 
-<Base title="resume — Darshan Pania" description="Engineering leadership, mobile SDKs, AI-native developer tooling. 14+ years.">
-  <div class="flex items-center justify-between gap-4">
-    <h1 class="font-mono text-xl md:text-[1.5625rem] font-medium text-(--text-primary)">
-      resume
-    </h1>
-    <button
-      id="print-resume"
-      type="button"
-      class="no-print font-mono text-sm text-(--mono-accent) hover:underline underline-offset-4"
-    >
-      print / pdf <span aria-hidden="true">↓</span>
-    </button>
+<Base
+  room="resume"
+  title="Resume — Darshan Pania"
+  description="Engineering leadership, mobile SDKs, AI-native developer tooling. 14+ years."
+  ogImage="/og/resume.png"
+  ogImageAlt="The word Resume on yellow, over a line that climbs from 2012 to today."
+>
+  <button slot="tools" type="button" data-print class="text-switch">Print / PDF</button>
+  <h1 slot="above">Resume</h1>
+
+  <div slot="below" class="climb no-print" data-steps={JSON.stringify(steps)}>
+    <div aria-live="polite">
+      <p class="now" data-title>{today.title}</p>
+      <p data-text>{today.text}</p>
+    </div>
+    <p class="buttons">
+      <button type="button" class="pill" data-earlier>Earlier</button>
+      <button type="button" class="pill" data-later disabled>Later</button>
+      <button type="button" class="pill" data-read>Read in full</button>
+    </p>
   </div>
 
-  <script>
-    // Re-bind on every navigation; the button element is fresh after each
-    // view-transition swap, so this can never attach duplicate listeners.
-    const bind = () => {
-      document
-        .getElementById("print-resume")
-        ?.addEventListener("click", () => window.print());
-    };
-    document.addEventListener("astro:page-load", bind);
-  </script>
+  <div class="full">
+    <p class="who">Darshan Pania</p>
+    <p class="intro">
+      Engineering leader with 14+ years building mobile platforms, customer-engagement infrastructure, and AI-native
+      developer tooling. Senior Director at CleverTap, leading SDK and Online Channels teams (15 engineers, Mumbai &amp;
+      Sofia) while driving AI adoption across 120+ engineers.
+    </p>
 
-  <p class="mt-6 text-(--text-secondary) text-base leading-7">
-    Engineering leader with 14+ years building mobile platforms, customer-engagement
-    infrastructure, and AI-native developer tooling. Senior Director at CleverTap, leading
-    SDK and Online Channels teams (15 engineers, Mumbai &amp; Sofia) while driving
-    AI adoption across 120+ engineers.
-  </p>
-
-  <section class="mt-12">
-    <h2 class="font-mono text-xs uppercase tracking-wider text-(--text-secondary) pb-1 border-b border-(--border)">
-      experience
-    </h2>
-    <div class="mt-6 space-y-8">
-      {
-        experience.map((e) => (
-          <article class="fade-in">
-            <div class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-              <h3 class="text-(--text-primary) font-medium">
-                {e.role} <span class="text-(--text-secondary)">— {e.company}</span>
-              </h3>
-              <span class="font-mono text-sm text-(--text-secondary) shrink-0">
-                {e.dates}
-              </span>
-            </div>
-            <p
-              class="mt-2 text-sm text-(--text-secondary) leading-6"
-              set:html={e.descriptionHtml}
-            />
-          </article>
-        ))
-      }
-    </div>
-  </section>
-
-  <section class="mt-14">
-    <h2 class="font-mono text-xs uppercase tracking-wider text-(--text-secondary) pb-1 border-b border-(--border)">
-      education
-    </h2>
-    <div class="mt-6 space-y-5">
-      {
-        education.map((e) => (
-          <article class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 fade-in">
-            <h3 class="text-(--text-primary) font-medium">
-              {e.degree}{" "}
-              <span class="text-(--text-secondary) font-normal">— {e.institution}</span>
+    <h2>Experience</h2>
+    {
+      experience.map((e) => (
+        <article id={e.id}>
+          <p class="dates">{e.dates}</p>
+          <div>
+            <h3>
+              {e.role}, {e.company}
             </h3>
-            <span class="font-mono text-sm text-(--text-secondary) shrink-0">
-              {e.dates}
-            </span>
-          </article>
-        ))
-      }
-    </div>
-  </section>
+            <p set:html={e.descriptionHtml} />
+          </div>
+        </article>
+      ))
+    }
 
-  <section class="mt-14">
-    <h2 class="font-mono text-xs uppercase tracking-wider text-(--text-secondary) pb-1 border-b border-(--border)">
-      awards
-    </h2>
-    <div class="mt-6 space-y-5">
-      {
-        awards.map((a) => (
-          <article class="fade-in">
-            <div class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-              <h3 class="text-(--text-primary) font-medium">
-                {a.link ? (
-                  <a
-                    href={a.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="text-(--mono-accent) underline underline-offset-4 decoration-(--border) hover:decoration-(--mono-accent)"
-                  >
-                    {a.title} <span aria-hidden="true" class="font-mono text-xs icon-ext">↗</span>
-                  </a>
-                ) : (
-                  a.title
-                )}
-              </h3>
-              <span class="font-mono text-sm text-(--text-secondary) shrink-0">
-                {a.dates}
-              </span>
-            </div>
-            <p class="mt-1 text-sm text-(--text-secondary)">{a.issuer}</p>
-          </article>
-        ))
-      }
-    </div>
-  </section>
+    <h2>Education</h2>
+    {
+      education.map((e) => (
+        <article>
+          <p class="dates">{e.dates}</p>
+          <div>
+            <h3>{e.degree}</h3>
+            <p>{e.institution}</p>
+          </div>
+        </article>
+      ))
+    }
 
-  <section class="mt-14">
-    <h2 class="font-mono text-xs uppercase tracking-wider text-(--text-secondary) pb-1 border-b border-(--border)">
-      speaking
-    </h2>
-    <ul class="mt-6">
-      {
-        speaking.map((s, i) => (
-          <li
-            class={`flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 py-3 border-(--border) fade-in ${
-              i < speaking.length - 1 ? "border-b" : ""
-            }`}
-          >
-            <span class="text-(--text-primary)">
-              {s.venue}
-              {s.talk && (
-                <span class="text-(--text-secondary)"> — “{s.talk}”</span>
+    <h2>Awards</h2>
+    {
+      awards.map((a) => (
+        <article>
+          <p class="dates">{a.dates}</p>
+          <div>
+            <h3>
+              {a.link ? (
+                <a class="link" href={a.link} target="_blank" rel="noopener noreferrer">
+                  {a.title}
+                </a>
+              ) : (
+                a.title
               )}
+            </h3>
+            <p>{a.issuer}</p>
+          </div>
+        </article>
+      ))
+    }
+
+    <h2>Speaking</h2>
+    {
+      speaking.map((s) => (
+        <article>
+          <p class="dates">{s.year}</p>
+          <div>
+            <h3>{s.venue}</h3>
+            <p>
+              {s.talk}
               {s.link && (
-                <>
-                  {" "}
-                  <a
-                    href={s.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="font-mono text-xs text-(--mono-accent) hover:underline underline-offset-4"
-                  >
-                    watch <span aria-hidden="true" class="icon-ext">↗</span>
-                  </a>
-                </>
+                <a class="link watch no-print" href={s.link} target="_blank" rel="noopener noreferrer">
+                  Watch
+                </a>
               )}
-            </span>
-            <span class="font-mono text-sm text-(--text-secondary) shrink-0">
-              {s.year}
-            </span>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+            </p>
+          </div>
+        </article>
+      ))
+    }
+  </div>
 </Base>
+
+<script>
+  import "@/line/resume";
+</script>
+
+<style>
+  .now {
+    font-size: clamp(21px, 2.2vw, 30px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .now + p {
+    min-height: 3em;
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .full {
+    padding: clamp(28px, 4vw, 56px) var(--gutter) clamp(40px, 5vw, 72px);
+  }
+  .who {
+    display: none;
+  }
+  .intro {
+    max-width: 44ch;
+    font-size: clamp(20px, 2vw, 27px);
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+  h2 {
+    margin: clamp(44px, 5vw, 76px) 0 8px;
+    font-size: clamp(28px, 3.4vw, 46px);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  article {
+    display: grid;
+    gap: 2px 40px;
+    padding: 20px 0;
+    border-top: 1.5px solid var(--border);
+    outline: none;
+    scroll-margin-top: 16px;
+  }
+  h2 + article {
+    border-top: 0;
+  }
+  h3 {
+    display: inline;
+    font-size: clamp(19px, 1.7vw, 23px);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    background: linear-gradient(var(--line), var(--line)) 0 100% / 0 2.6px no-repeat;
+  }
+  /* The job you came for gets a line under it. */
+  .here h3 {
+    background-size: 100% 2.6px;
+  }
+  article div > p {
+    max-width: 70ch;
+    margin-top: 6px;
+    line-height: 1.6;
+  }
+  .dates {
+    font-variant-numeric: tabular-nums;
+  }
+  .watch {
+    margin-left: 10px;
+  }
+  @media (min-width: 900px) {
+    article {
+      grid-template-columns: calc(36% - 40px) 1fr;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .here h3 {
+      transition: background-size 700ms 350ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+
+  @media print {
+    :global(.stage) {
+      display: none;
+    }
+    .full {
+      padding: 0;
+      font-size: 10.5pt;
+    }
+    .who {
+      display: block;
+      font-size: 24pt;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+    }
+    .intro {
+      max-width: none;
+      margin-top: 4pt;
+      font-size: 11pt;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+    h2 {
+      margin: 16pt 0 2pt;
+      font-size: 14pt;
+      letter-spacing: -0.02em;
+      break-after: avoid;
+    }
+    h3 {
+      font-size: 11pt;
+      background: none;
+    }
+    article {
+      grid-template-columns: 124pt 1fr;
+      gap: 0 12pt;
+      padding: 6pt 0;
+      break-inside: avoid;
+      border-top-width: 0.5pt;
+    }
+    article div > p {
+      max-width: none;
+      margin-top: 2pt;
+      line-height: 1.45;
+    }
+  }
+</style>
