@@ -3,16 +3,16 @@ version: 0.2.0
 
 tokens:
   colors:
-    primary: "#18130e"
-    secondary: "#7c736a"
+    primary: "#111113"
+    secondary: "#535355"
     neutral: "stone"
     semantic:
       success: "#16A34A"
       warning: "#CA8A04"
       error: "#DC2626"
-      info: "#3d5a80"
+      info: "#e00613"
   typography:
-    font_family: "Geist Sans, system-ui, sans-serif"
+    font_family: "Geist Variable, system-ui, sans-serif"
     scale: "1.25"
     base_size: 16
   spacing:
@@ -46,17 +46,17 @@ brands:
   palettes:
     light:
       colors:
-        bg: "#faf8f5"
-        surface: "#f0ede8"
-        border: "#ddd8d0"
-        text-primary: "#18130e"
-        text-secondary: "#7c736a"
-        mono-accent: "#3d5a80"
+        bg: "#ffffff"
+        surface: "#ececec"
+        border: "#c6c6c6"
+        text-primary: "#111113"
+        text-secondary: "#535355"
+        mono-accent: "#e00613"
     dark:
       colors:
-        bg: "#131516"
-        surface: "#1c1f21"
-        border: "#2c3035"
-        text-primary: "#e4e6e8"
-        text-secondary: "#7a8390"
-        mono-accent: "#7eb8a4"
+        bg: "#0e0e10"
+        surface: "#202022"
+        border: "#454546"
+        text-primary: "#f3f3f1"
+        text-secondary: "#b3b3b2"
+        mono-accent: "#ff4a4f"
