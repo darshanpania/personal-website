@@ -25,50 +25,23 @@ if (!verified.ok) {
 }
 ---
 
-<Base
-  title="confirm your subscription — Darshan Pania"
-  description="Confirm your newsletter subscription."
->
-  <section class="space-y-2">
-    <h1
-      class="font-mono text-2xl md:text-[2.25rem] font-medium text-(--text-primary) tracking-tight cursor-blink"
-    >
-      one last tap
-    </h1>
-    <p class="text-(--mono-accent) text-base font-mono">confirm your subscription</p>
-  </section>
-
-  <hr class="my-8 border-0 border-t border-(--border) w-10" />
-
-  <p class="text-(--text-primary) text-base leading-7">
-    Press the button and you're on the list — one email when a new post goes up,
-    nothing in between. If you didn't sign up, close this tab and nothing
-    happens.
-  </p>
-
-  <div class="mt-8">
-    <button
-      id="confirm-btn"
-      type="button"
-      data-token={token}
-      class="rounded-md bg-(--mono-accent) px-4 py-2 font-mono text-sm font-medium text-(--bg) hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-[opacity,transform] duration-150 active:scale-[0.98] motion-reduce:transform-none"
-    >
-      confirm subscription
-    </button>
-    <p
-      id="confirm-status"
-      role="status"
-      aria-live="polite"
-      class="mt-3 min-h-[1.25rem] font-mono text-xs text-(--text-secondary)"
-    >
+<Base room="note" title="Confirm your subscription — Darshan Pania" description="Confirm your newsletter subscription.">
+  <h1 slot="above">One last tap</h1>
+  <Fragment slot="below">
+    <p class="lead">
+      Press the button and you’re on the list: one email when a new post goes up, nothing in between. If you didn’t sign
+      up, close this tab and nothing happens.
     </p>
-    <noscript>
-      <p class="mt-3 font-mono text-xs text-(--text-secondary)">
-        confirming needs javascript enabled. turn it on and reload, or reply to
-        the email and I'll add you by hand.
-      </p>
-    </noscript>
-  </div>
+    <div class="mt-6">
+      <button id="confirm-btn" type="button" data-token={token} class="pill">Confirm subscription</button>
+      <p id="confirm-status" role="status" aria-live="polite" class="mt-3 min-h-[1.5rem] text-(--text-secondary)"></p>
+      <noscript>
+        <p class="mt-3 text-(--text-secondary)">
+          Confirming needs JavaScript. Turn it on and reload, or reply to the email and I’ll add you by hand.
+        </p>
+      </noscript>
+    </div>
+  </Fragment>
 </Base>
 
 <script>
@@ -85,7 +58,7 @@ if (!verified.ok) {
 
   btn?.addEventListener("click", async () => {
     btn.disabled = true;
-    if (status) status.textContent = "confirming…";
+    if (status) status.textContent = "Confirming…";
 
     try {
       const res = await fetch("/api/confirm", {
@@ -105,7 +78,7 @@ if (!verified.ok) {
     } catch {
       btn.disabled = false;
       if (status) {
-        status.textContent = "that didn't go through — try again in a moment.";
+        status.textContent = "That didn’t go through. Try again in a moment.";
       }
     }
   });

@@ -59,10 +59,10 @@ function setLoading(btn: HTMLButtonElement, loading: boolean) {
   btn.disabled = loading;
   btn.setAttribute("aria-busy", String(loading));
   if (loading) {
-    btn.dataset.label = btn.textContent ?? "subscribe";
+    btn.dataset.label = btn.textContent ?? "Subscribe";
     btn.innerHTML = '<span class="spinner" aria-hidden="true"></span>';
   } else {
-    btn.textContent = btn.dataset.label ?? "subscribe";
+    btn.textContent = btn.dataset.label ?? "Subscribe";
   }
 }
 
@@ -70,8 +70,8 @@ function setStatus(root: HTMLElement, message: string, tone: "info" | "error" = 
   const status = root.querySelector<HTMLElement>("[data-newsletter-status]");
   if (!status) return;
   status.textContent = message;
-  status.classList.remove("text-red-500", "text-(--text-secondary)");
-  status.classList.add(tone === "error" ? "text-red-500" : "text-(--text-secondary)");
+  status.classList.remove("text-(--line)", "text-(--text-secondary)");
+  status.classList.add(tone === "error" ? "text-(--line)" : "text-(--text-secondary)");
 }
 
 async function submit(
@@ -88,14 +88,14 @@ async function submit(
   const email = emailInput.value.trim();
   const firstName = firstNameInput?.value.trim() ?? "";
   if (!email) {
-    setStatus(root, "an email would help.", "error");
+    setStatus(root, "An email would help.", "error");
     shakeInput(emailInput);
     emailInput.focus();
     return;
   }
 
   setLoading(submitBtn, true);
-  setStatus(root, "subscribing…");
+  setStatus(root, "Subscribing…");
   track("newsletter_signup_attempt", { slug, source });
 
   const controller = new AbortController();
@@ -139,12 +139,12 @@ async function submit(
     track("newsletter_signup_failed", { slug, source, reason });
 
     if (reason === "invalid_email") {
-      setStatus(root, "that email looks off — mind double-checking?", "error");
+      setStatus(root, "That email looks off. Mind double-checking?", "error");
       shakeInput(emailInput);
     } else if (reason === "rate_limited") {
-      setStatus(root, "too many tries — give it a minute and try again.", "error");
+      setStatus(root, "Too many tries. Give it a minute and try again.", "error");
     } else {
-      setStatus(root, "something broke on my end. try again in a bit?", "error");
+      setStatus(root, "Something broke on my end. Try again in a bit?", "error");
     }
   } catch (err) {
     track("newsletter_signup_failed", {
@@ -152,7 +152,7 @@ async function submit(
       source,
       reason: (err as Error).name === "AbortError" ? "timeout" : "network",
     });
-    setStatus(root, "something broke on my end. try again in a bit?", "error");
+    setStatus(root, "Something broke on my end. Try again in a bit?", "error");
   } finally {
     clearTimeout(timer);
     setLoading(submitBtn, false);
