@@ -1,6 +1,10 @@
 ---
 const { pathname } = Astro.url;
-const isHere = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+/** "page" for the room itself, "true" for a page inside it, such as a post in Writing. */
+const here = (href: string) => {
+  if (pathname.replace(/(.)\/$/, "$1") === href) return "page";
+  return href !== "/" && pathname.startsWith(`${href}/`) ? "true" : undefined;
+};
 
 const rooms = [
   { href: "/", label: "Home" },
@@ -15,7 +19,7 @@ const rooms = [
 <nav aria-label="Main" class="rooms no-print">
   {
     rooms.map(({ href, label }) => (
-      <a href={href} aria-current={isHere(href) ? "page" : undefined}>
+      <a href={href} aria-current={here(href)}>
         {label}
       </a>
     ))
@@ -58,6 +62,20 @@ const rooms = [
   }
   a[aria-current]::after {
     transform: none;
+  }
+  /* The narrowest phones: all six still fit. */
+  @media (max-width: 359px) {
+    .rooms {
+      padding-inline: 6px;
+    }
+    a {
+      padding: 0 2px;
+      font-size: 13px;
+    }
+    a::after {
+      left: 2px;
+      right: 2px;
+    }
   }
   @media (hover: hover) {
     a:hover {
