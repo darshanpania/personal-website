@@ -158,7 +158,7 @@ const posthogEnabled = import.meta.env.PROD && !!posthogKey;
       </slot>
       {hasNight && <ThemeToggle />}
     </div>
-    {room !== "post" && <RoomNav />}
+    <RoomNav />
 
     <main id="main">
       <section class="stage" data-line={line}>
